@@ -122,7 +122,7 @@ ZS.forEach(z=>document.write('<a-marker id="m'+z+'" type="pattern" url="patt/'+z
 /* ---------- Rendimiento: núcleo unido. Todos los protones pasan a ser UNA malla y todos los neutrones OTRA (mismo aspecto, mismas posiciones y colores):
    un átomo pesado deja de dibujar ~300 objetos sueltos del núcleo. Para comparar en el celular: ?fusnuc=0 lo apaga. ---------- */
 (function(){
-{const lp=new URLSearchParams(location.search).get("lob");window.__LOB=(lp===null||lp==="")?2:(+lp||0)}/* lob=2 por defecto: burbuja con matemática más barata + luz simple en los lóbulos. ?lob=1 solo la matemática; ?lob=0 aspecto original */
+{window.__LOBM=new URLSearchParams(location.search).get("lobm")==="1";const lp=new URLSearchParams(location.search).get("lob");window.__LOB=(lp===null||lp==="")?2:(+lp||0)}/* lob=2 por defecto: burbuja con matemática más barata + luz simple en los lóbulos. ?lob=1 solo la matemática; ?lob=0 aspecto original */
 const TH=window.AFRAME&&AFRAME.THREE;if(!TH)return;
 const N=window.__NUC={n:0,ahorro:0,on:new URLSearchParams(location.search).get("fusnuc")!=="0"};
 /* Medición para el panel ?d=1. dibujo = ms de CPU que tarda three.js en enviar los dibujos (solo la función render original, sin el trabajo de los módulos).
@@ -174,7 +174,32 @@ function lobulosBaratos(root){
   const m=o.material;if(!m||!m.isMeshStandardMaterial||!m.transparent||m.flatShading)return;
   let n=mp.get(m);if(!n){n=new TH.MeshLambertMaterial({color:m.color.clone(),transparent:true,opacity:m.opacity,side:m.side,depthWrite:m.depthWrite,depthTest:m.depthTest,blending:m.blending,vertexColors:m.vertexColors});n.name=m.name;n.userData=Object.assign({},m.userData);mp.set(m,n)}
   o.material=n})}
-const hacer=root=>{try{if(N.on){const a=fusionarNucleos(root,TH);if(a>0){N.n++;N.ahorro+=a}}if(window.__LOB>=2)lobulosBaratos(root)}catch(e){window.__err="rendimiento "+e.message}};
+/* lobm=1 (experimental): une los lóbulos de cada subcapa (todos comparten material y centro) en UNA malla. Los translúcidos de doble cara se dibujan en dos pasadas,
+   así que cada lóbulo cuesta 2 dibujos: un átomo pesado pasa de 118 a 38 por este concepto. El orden entre subcapas se mantiene; dentro de una subcapa cambia apenas el orden de mezcla. */
+function fusionarLobulos(root){
+ if(!root||root.userData.__lobm!==undefined)return 0;root.userData.__lobm=0;const G=new Map();
+ root.traverse(o=>{if(!o.isMesh||!o.geometry||Array.isArray(o.material)||o.isSkinnedMesh||o.isInstancedMesh||!o.parent)return;
+  const mm=/^orbital_?(\d+[spdf])/i.exec(o.name||"");if(!mm)return;
+  const k=o.parent.uuid+"|"+o.material.uuid+"|"+mm[1].toLowerCase();let L=G.get(k);if(!L){L=[];G.set(k,L)}L.push(o)});
+ let ahorro=0;
+ for(const L of G.values()){
+  const par=L[0].parent,mat=L[0].material;
+  /* se recrean TODAS las subcapas en el orden original: a igual profundidad three desempata los translúcidos por id de creación, así se conserva el orden de mezcla entre subcapas */
+  const rehacer=()=>{L.forEach(o=>{const c=o.clone(false);par.remove(o);par.add(c)})};
+  if(L.length<2){rehacer();continue}
+  const ok=g=>{const a=Object.keys(g.attributes);return a.length===2&&g.attributes.position&&g.attributes.normal&&g.index&&g.attributes.position.array instanceof Float32Array&&g.attributes.normal.array instanceof Float32Array&&!g.attributes.position.isInterleavedBufferAttribute&&!g.attributes.normal.isInterleavedBufferAttribute&&!(g.morphAttributes&&Object.keys(g.morphAttributes).length)};
+  if(!L.every(o=>ok(o.geometry))){rehacer();continue}
+  let nv=0,ni=0;for(const o of L){nv+=o.geometry.attributes.position.count;ni+=o.geometry.index.count}
+  const P=new Float32Array(nv*3),N=new Float32Array(nv*3),I=nv>65535?new Uint32Array(ni):new Uint16Array(ni);const v=new TH.Vector3(),nm=new TH.Matrix3();let vo=0,io=0;
+  for(const o of L){const g=o.geometry,pa=g.attributes.position,na=g.attributes.normal,ix=g.index;o.updateMatrix();nm.getNormalMatrix(o.matrix);
+   for(let i=0;i<pa.count;i++){v.set(pa.getX(i),pa.getY(i),pa.getZ(i)).applyMatrix4(o.matrix);const j=(vo+i)*3;P[j]=v.x;P[j+1]=v.y;P[j+2]=v.z;
+    v.set(na.getX(i),na.getY(i),na.getZ(i)).applyMatrix3(nm).normalize();N[j]=v.x;N[j+1]=v.y;N[j+2]=v.z}
+   for(let i=0;i<ix.count;i++)I[io+i]=ix.getX(i)+vo;vo+=pa.count;io+=ix.count}
+  const Gm=new TH.BufferGeometry();Gm.setAttribute("position",new TH.BufferAttribute(P,3));Gm.setAttribute("normal",new TH.BufferAttribute(N,3));Gm.setIndex(new TH.BufferAttribute(I,1));Gm.computeBoundingBox();Gm.computeBoundingSphere();
+  const M=new TH.Mesh(Gm,mat);M.name="Orbital_"+/^orbital_?(\d+[spdf])/i.exec(L[0].name)[1].toLowerCase()+"_unido";M.renderOrder=L[0].renderOrder;M.userData.lobulos=L.length;
+  L.forEach(o=>par.remove(o));par.add(M);ahorro+=L.length-1}
+ root.userData.__lobm=ahorro;return ahorro}
+const hacer=root=>{try{if(N.on){const a=fusionarNucleos(root,TH);if(a>0){N.n++;N.ahorro+=a}}if(window.__LOB>=2)lobulosBaratos(root);if(window.__LOBM){const b=fusionarLobulos(root);if(b>0)window.__LOBN=(window.__LOBN||0)+b}}catch(e){window.__err="rendimiento "+e.message}};
 window.__OPT=hacer;
 /* captura: corre ANTES que Capas, la medición de tamaño y los demás módulos, así ninguno llega a ver los nucleones sueltos */
 addEventListener("model-loaded",e=>{const t=e.target;if(!t||!t.hasAttribute||!t.hasAttribute("gltf-model"))return;const r=(e.detail&&e.detail.model)||(t.getObject3D&&t.getObject3D("mesh"));if(r)hacer(r)},true);
@@ -525,7 +550,7 @@ setInterval(()=>{const v=document.querySelector("video"),c=document.querySelecto
  const st=[];for(const id in window.__ST){const x=window.__ST[id]();if(x[1]<5000)st.push(id+" real:"+(x[0]?1:0)+" ("+Math.round(x[1])+"ms)")}
  d.textContent=(v?"video "+v.videoWidth+"x"+v.videoHeight:"sin video")+" | canvas "+(c?c.width+"x"+c.height:"-")+" | modo "+(new URLSearchParams(location.search).get("c")||"3")+" | err:"+(window.__err||"-")
  +"\nfps:"+FR.fps.toFixed(0)+"  pico entre cuadros:"+Math.round(Math.max(FR.max,FR.pk))+"ms  redim:"+(window.__rs||0)+" bloq:"+(window.__blk||0)+" obj:"+(window.__obj||"-")
- +"\n"+(window.__camInfo?window.__camInfo(c,v):"")+"\nhoja rígida: "+(window.__FUS?(window.__FUS.on?"ACTIVA":window.__FUS.ready?"en espera":"aprendiendo ejes")+" · "+window.__FUS.n+" marc · pares "+Math.round(window.__FUS.neff)+"\n   error "+window.__FUS.err.toFixed(2)+"/típico "+window.__FUS.ref.toFixed(2)+" · ejes "+(window.__FUS.sel===window.__FUS.pri?"estándar":"#"+window.__FUS.sel)+" · escala "+(window.__FUS.ks||0).toFixed(2)+"\n   desv "+window.__FUS.dev.toFixed(2)+" · rechazos "+window.__FUS.rej+(window.__FUS.why?" ("+window.__FUS.why+")":"")+(window.__FUS.saved?" · guardado":""):"apagada (?fus=0)")+"\nancla:"+(window.__LK?window.__LK.no+" rechazos":"off")+(window.__lkerr?" ERR "+window.__lkerr:"")+"\ndibujos:"+(FR.calls||0)+"  triáng:"+Math.round((FR.tris||0)/1000)+"k  núcleo unido:"+(window.__NUC?(window.__NUC.on?"-"+window.__NUC.ahorro+" objs":"apagado"):"-")+"  lóbulos:"+(window.__LOB||0)+"  prof.log:"+(new URLSearchParams(location.search).get("log")==="0"?"no":"sí")+"\ncpu[b5]: dibujo "+(window.__RT||0).toFixed(1)+"ms · radiactividad "+(window.__FXT||0).toFixed(1)+"ms"+(window.__GW!=null?" · espera GPU "+window.__GW.toFixed(1)+"ms":"")+"\nhuecos:"+gaps+" (máx "+Math.round(maxgap)+"ms)  aguanta:"+HOLD+"ms\n"+(st.join("\n")||"marcador: ninguno")},500)}
+ +"\n"+(window.__camInfo?window.__camInfo(c,v):"")+"\nhoja rígida: "+(window.__FUS?(window.__FUS.on?"ACTIVA":window.__FUS.ready?"en espera":"aprendiendo ejes")+" · "+window.__FUS.n+" marc · pares "+Math.round(window.__FUS.neff)+"\n   error "+window.__FUS.err.toFixed(2)+"/típico "+window.__FUS.ref.toFixed(2)+" · ejes "+(window.__FUS.sel===window.__FUS.pri?"estándar":"#"+window.__FUS.sel)+" · escala "+(window.__FUS.ks||0).toFixed(2)+"\n   desv "+window.__FUS.dev.toFixed(2)+" · rechazos "+window.__FUS.rej+(window.__FUS.why?" ("+window.__FUS.why+")":"")+(window.__FUS.saved?" · guardado":""):"apagada (?fus=0)")+"\nancla:"+(window.__LK?window.__LK.no+" rechazos":"off")+(window.__lkerr?" ERR "+window.__lkerr:"")+"\ndibujos:"+(FR.calls||0)+"  triáng:"+Math.round((FR.tris||0)/1000)+"k  núcleo unido:"+(window.__NUC?(window.__NUC.on?"-"+window.__NUC.ahorro+" objs":"apagado"):"-")+"  lóbulos:"+(window.__LOB||0)+"  prof.log:"+(new URLSearchParams(location.search).get("log")==="0"?"no":"sí")+"\ncpu[b6]: dibujo "+(window.__RT||0).toFixed(1)+"ms · radiactividad "+(window.__FXT||0).toFixed(1)+"ms"+(window.__GW!=null?" · espera GPU "+window.__GW.toFixed(1)+"ms":"")+" · lób.unidos:"+(window.__LOBM?"-"+(window.__LOBN||0)+" objs":"no")+"\nhuecos:"+gaps+" (máx "+Math.round(maxgap)+"ms)  aguanta:"+HOLD+"ms\n"+(st.join("\n")||"marcador: ninguno")},500)}
 const t=document.getElementById("t"),s=document.getElementById("s");let cur=0;
 for(const z in D){const m=document.getElementById("m"+z);
  m.addEventListener("markerFound",()=>{cur=z;if(quiz){t.textContent=D[z][0]+" ("+D[z][1]+")";s.textContent="¿Cuántos electrones, protones y neutrones ves?"}else{t.textContent=D[z][0]+" ("+D[z][1]+") · "+z+" electrones";s.textContent=D[z][2]}});
