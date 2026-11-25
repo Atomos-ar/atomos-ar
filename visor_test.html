@@ -119,6 +119,20 @@ ZS.forEach(z=>document.write('<a-marker id="m'+z+'" type="pattern" url="patt/'+z
 </script>
 <a-entity camera></a-entity></a-scene>
 <script>
+/* ---------- Suavizado independiente de los cuadros por segundo ----------
+   Los módulos de anclaje, hoja rígida, tamaño y nombres suavizan con un factor FIJO por cuadro (por ejemplo 0.18). Con pocos fps cada cuadro avanza
+   18% hacia la posición detectada y el temblor se amortigua; con muchos fps (después de aligerar el dibujo) hay más cuadros por cada detección de la cámara
+   y el mismo factor suaviza mucho menos en tiempo real: todo "tiembla" más. __KT(k) reduce el factor cuando los cuadros son más rápidos que la referencia
+   (así el suavizado por segundo queda igual que a ?est=20 fps) y NO lo toca cuando son más lentos (se comporta como antes).
+   ?est=30 suaviza menos (más reactivo) · ?est=15 suaviza más · ?est=0 lo apaga (comportamiento anterior, con más temblor a muchos fps). */
+(function(){
+ const E=new URLSearchParams(location.search).get("est"),F=(E===null||E==="")?20:(+E||0),REF=F>0?1000/F:0;let last=performance.now();
+ window.__EST=F>0?F:0;window.__DTF=REF||16.7;
+ window.__KT=function(k){if(!(REF>0)||!(k<1))return k;const d=window.__DTF;return d>=REF?k:1-Math.pow(1-k,d/REF)};
+ (function tk(){requestAnimationFrame(tk);const n=performance.now(),d=n-last;last=n;if(d>0)window.__DTF=d<4?4:(d>100?100:d)})();
+})();
+</script>
+<script>
 /* ---------- Rendimiento: núcleo unido. Todos los protones pasan a ser UNA malla y todos los neutrones OTRA (mismo aspecto, mismas posiciones y colores):
    un átomo pesado deja de dibujar ~300 objetos sueltos del núcleo. Para comparar en el celular: ?fusnuc=0 lo apaga. ---------- */
 (function(){
@@ -512,7 +526,7 @@ const __samePose=(a,b)=>a.length===b.length&&a.every((x,i)=>x===b[i]);
   for(const a of v){
    if(a.ok){
     if(!a.has||a.snap){a.p.copy(a.rp);a.q.copy(a.rq);a.s.copy(a.rs);a.has=1;a.snap=0}
-    else{const k=Math.min(1,.18+2*a.rp.distanceTo(a.p)/a.u);a.p.lerp(a.rp,k);a.q.slerp(a.rq,k);a.s.lerp(a.rs,k)}
+    else{const k=__KT(Math.min(1,.18+2*a.rp.distanceTo(a.p)/a.u));a.p.lerp(a.rp,k);a.q.slerp(a.rq,k);a.s.lerp(a.rs,k)}
     if(a.hid&&a.w){a.w.object3D.visible=true;a.hid=0}
     poner(a)}
    else{window.__LK.no++;
@@ -550,7 +564,7 @@ setInterval(()=>{const v=document.querySelector("video"),c=document.querySelecto
  const st=[];for(const id in window.__ST){const x=window.__ST[id]();if(x[1]<5000)st.push(id+" real:"+(x[0]?1:0)+" ("+Math.round(x[1])+"ms)")}
  d.textContent=(v?"video "+v.videoWidth+"x"+v.videoHeight:"sin video")+" | canvas "+(c?c.width+"x"+c.height:"-")+" | modo "+(new URLSearchParams(location.search).get("c")||"3")+" | err:"+(window.__err||"-")
  +"\nfps:"+FR.fps.toFixed(0)+"  pico entre cuadros:"+Math.round(Math.max(FR.max,FR.pk))+"ms  redim:"+(window.__rs||0)+" bloq:"+(window.__blk||0)+" obj:"+(window.__obj||"-")
- +"\n"+(window.__camInfo?window.__camInfo(c,v):"")+"\nhoja rígida: "+(window.__FUS?(window.__FUS.on?"ACTIVA":window.__FUS.ready?"en espera":"aprendiendo ejes")+" · "+window.__FUS.n+" marc · pares "+Math.round(window.__FUS.neff)+"\n   error "+window.__FUS.err.toFixed(2)+"/típico "+window.__FUS.ref.toFixed(2)+" · ejes "+(window.__FUS.sel===window.__FUS.pri?"estándar":"#"+window.__FUS.sel)+" · escala "+(window.__FUS.ks||0).toFixed(2)+"\n   desv "+window.__FUS.dev.toFixed(2)+" · rechazos "+window.__FUS.rej+(window.__FUS.why?" ("+window.__FUS.why+")":"")+(window.__FUS.saved?" · guardado":""):"apagada (?fus=0)")+"\nancla:"+(window.__LK?window.__LK.no+" rechazos":"off")+(window.__lkerr?" ERR "+window.__lkerr:"")+"\ndibujos:"+(FR.calls||0)+"  triáng:"+Math.round((FR.tris||0)/1000)+"k  núcleo unido:"+(window.__NUC?(window.__NUC.on?"-"+window.__NUC.ahorro+" objs":"apagado"):"-")+"  lóbulos:"+(window.__LOB||0)+"  prof.log:"+(new URLSearchParams(location.search).get("log")==="0"?"no":"sí")+"\ncpu[b6]: dibujo "+(window.__RT||0).toFixed(1)+"ms · radiactividad "+(window.__FXT||0).toFixed(1)+"ms"+(window.__GW!=null?" · espera GPU "+window.__GW.toFixed(1)+"ms":"")+" · lób.unidos:"+(window.__LOBM?"-"+(window.__LOBN||0)+" objs":"no")+"\nhuecos:"+gaps+" (máx "+Math.round(maxgap)+"ms)  aguanta:"+HOLD+"ms\n"+(st.join("\n")||"marcador: ninguno")},500)}
+ +"\n"+(window.__camInfo?window.__camInfo(c,v):"")+"\nhoja rígida: "+(window.__FUS?(window.__FUS.on?"ACTIVA":window.__FUS.ready?"en espera":"aprendiendo ejes")+" · "+window.__FUS.n+" marc · pares "+Math.round(window.__FUS.neff)+"\n   error "+window.__FUS.err.toFixed(2)+"/típico "+window.__FUS.ref.toFixed(2)+" · ejes "+(window.__FUS.sel===window.__FUS.pri?"estándar":"#"+window.__FUS.sel)+" · escala "+(window.__FUS.ks||0).toFixed(2)+"\n   desv "+window.__FUS.dev.toFixed(2)+" · rechazos "+window.__FUS.rej+(window.__FUS.why?" ("+window.__FUS.why+")":"")+(window.__FUS.saved?" · guardado":""):"apagada (?fus=0)")+"\nancla:"+(window.__LK?window.__LK.no+" rechazos":"off")+(window.__lkerr?" ERR "+window.__lkerr:"")+"\ndibujos:"+(FR.calls||0)+"  triáng:"+Math.round((FR.tris||0)/1000)+"k  núcleo unido:"+(window.__NUC?(window.__NUC.on?"-"+window.__NUC.ahorro+" objs":"apagado"):"-")+"  lóbulos:"+(window.__LOB||0)+"  prof.log:"+(new URLSearchParams(location.search).get("log")==="0"?"no":"sí")+"\ncpu[b7]: dibujo "+(window.__RT||0).toFixed(1)+"ms · radiactividad "+(window.__FXT||0).toFixed(1)+"ms"+(window.__GW!=null?" · espera GPU "+window.__GW.toFixed(1)+"ms":"")+" · lób.unidos:"+(window.__LOBM?"-"+(window.__LOBN||0)+" objs":"no")+" · suav:"+(window.__EST?window.__EST+"fps":"off")+"\nhuecos:"+gaps+" (máx "+Math.round(maxgap)+"ms)  aguanta:"+HOLD+"ms\n"+(st.join("\n")||"marcador: ninguno")},500)}
 const t=document.getElementById("t"),s=document.getElementById("s");let cur=0;
 for(const z in D){const m=document.getElementById("m"+z);
  m.addEventListener("markerFound",()=>{cur=z;if(quiz){t.textContent=D[z][0]+" ("+D[z][1]+")";s.textContent="¿Cuántos electrones, protones y neutrones ves?"}else{t.textContent=D[z][0]+" ("+D[z][1]+") · "+z+" electrones";s.textContent=D[z][2]}});
@@ -835,7 +849,7 @@ const ITEMS=[
    const d=D[a.z],base=+(Q.get("s")||d[3]),RG=a.RG||d[5],mz=multDe(a.z),kb=base*Math.min(1,Math.max(.3,TOPE)/(2*RG*base)),ka=kb*mz;
    let n=1e9;if(v.includes(a))for(const b of v)if(b!==a)n=Math.min(n,a.p.distanceTo(b.p)/a.s);
    const kt=n<1e9?Math.max(.3,Math.min(FIT*n,TOPE))/(2*RG)*Math.max(1,mz):1e9,tg=Math.min(kt,ka*1.25);
-   a.K=a.K==null?tg:a.K+(tg-a.K)*SUAV;if(Math.abs(tg-a.K)<.002*tg)a.K=tg;
+   a.K=a.K==null?tg:a.K+(tg-a.K)*__KT(SUAV);if(Math.abs(tg-a.K)<.002*tg)a.K=tg;
    const k=Math.min(ka,Math.max(a.K,MINF*base*mz)),g=k/(base*mz);
    a.w.object3D.scale.setScalar(k);(window.__ATR=window.__ATR||{})[a.z]=RG*k;a.w.object3D.position.y=(d[5]*k+.1*g)*ALT}
  })();
@@ -920,7 +934,7 @@ const ITEMS=[
    A.sort((a,b)=>a.y-b.y);const ok=[];
    for(const e of A){let y=e.y;
     for(let it=0;it<4;it++){let mv=0;for(const q of ok)if(Math.abs(e.x-q.x)<(e.w+q.w)*.46&&Math.abs(y-q.y)<(e.h+q.h)*.52){y=q.y+(e.h+q.h)*.52;mv=1}if(!mv)break}
-    ok.push({x:e.x,y,w:e.w,h:e.h});const o=off[e.k]||0;off[e.k]=o+(y-e.y-o)*.3;e.s.position.addScaledVector(cu,off[e.k])}}}
+    ok.push({x:e.x,y,w:e.w,h:e.h});const o=off[e.k]||0;off[e.k]=o+(y-e.y-o)*__KT(.3);e.s.position.addScaledVector(cu,off[e.k])}}}
   for(const k in nom)ajustar(lbl[k]);/* otra vez: el empuje para no pisarse no puede sacarlos de la pantalla */
   for(const k in lbl)if(!nom[k]){lbl[k].visible=false;off[k]=0}
  })();
@@ -1188,7 +1202,7 @@ void main(){
       c.forEach((a,q)=>{nVv.set(cel[q][0]*PASO*ss,0,cel[q][1]*PASO*ss).applyQuaternion(nQa);nVo.add(a.p).sub(nVv)});
       nVo.multiplyScalar(1/c.length);
       if(ref!==ob.ref||!ob.O){ob.ref=ref;ob.O=ob.O||new TH.Vector3();ob.Q=ob.Q||new TH.Quaternion();ob.O.copy(nVo);ob.Q.copy(nQa);ob.S=ss}
-      else{const al=Math.min(1,.18+3*(ob.O.distanceTo(nVo)/ss)+2.5*2*Math.acos(Math.min(1,Math.abs(ob.Q.dot(nQa)))));ob.O.lerp(nVo,al);ob.Q.slerp(nQa,al);ob.S+=(ss-ob.S)*al}
+      else{const al=__KT(Math.min(1,.18+3*(ob.O.distanceTo(nVo)/ss)+2.5*2*Math.acos(Math.min(1,Math.abs(ob.Q.dot(nQa))))));ob.O.lerp(nVo,al);ob.Q.slerp(nQa,al);ob.S+=(ss-ob.S)*al}
       alFondo();if(ob.mesh.parent!==rtN)rtN.add(ob.mesh);
       ob.mesh.position.copy(ob.O);ob.mesh.quaternion.copy(ob.Q);ob.mesh.scale.setScalar(ob.S);ob.mesh.visible=true;ob.seen=now;
       if(ob.g&&un){const w=ob.mat.uniforms;w.uP1.value.set(un.x.ci*PASO,un.x.cj*PASO);w.uP2.value.set(un.y.ci*PASO,un.y.cj*PASO)}/* extremos del degradé = las celdas de los dos marcadores */}
