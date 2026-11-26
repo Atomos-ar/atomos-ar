@@ -2038,7 +2038,7 @@ function render(z,d,mode){
  tx.innerHTML=t}
 let last=0;
 function frame(now){requestAnimationFrame(frame);
- const dt=Math.min(.1,(now-last)/1000||0);last=now;
+ const dt=Math.max(0,Math.min(.1,(now-last)/1000||0));last=now;
  const S=window.SEL;if(!S)return;
  if(S.n>=2){idleAll();bx.hidden=true;return}
  const z=S.z;if(z==null||S.n<1||SKIP.has(z)){bx.hidden=true;return}
@@ -2057,7 +2057,7 @@ function frame(now){requestAnimationFrame(frame);
  if(mode==="idle"||mode==="gone"){
   apply(z,s,dt);
   tn.style.width=(mode==="gone"?100:s.p*100)+"%";const c=mix(C0,C1,mode==="gone"?0:s.p);tn.style.background="rgb("+Math.round(c[0]*255)+","+Math.round(c[1]*255)+","+Math.round(c[2]*255)+")";
-  bh.textContent=s.hold?"Tirando…":"Mantené para tirar del electrón"}}
+  const bt=s.hold?"Tirando…":"Mantené para tirar del electrón";if(bh.textContent!==bt)bh.textContent=bt}}
 const cur=()=>{const S=window.SEL;return S&&S.n===1&&S.z!=null?ST[S.z]:null};
 const stop=()=>{const s=cur();if(s)s.hold=0};
 bh.addEventListener("pointerdown",e=>{const s=cur();if(!s||!s.tg||s.gone||bh.disabled)return;s.hold=1;try{bh.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
