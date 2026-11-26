@@ -263,7 +263,7 @@ window.SEL=(function(){
  const subs=[],T=AFRAME.THREE,c0=new T.Vector3(),c1=new T.Vector3(),rg=new T.Vector3(),s3=new T.Vector3();
  let user=null,eff=null,last="";
  const S={z:null,n:0,zs:[],on(f){subs.push(f)},sel(z){user=z;pasar()}};
- const ui=e=>e.target&&e.target.closest&&e.target.closest("#ui,#capb,#capp,#back,#fijar,#fhint,#info,#datb,#datp,#tut,#tutb,#ionb");
+ const ui=e=>e.target&&e.target.closest&&e.target.closest("#ui,#capb,#capp,#back,#fijar,#fhint,#info,#datb,#datp,#tut,#tutb,#ionb,#genb,#genp,#elb,#elp");
  function leer(){const r=[];document.querySelectorAll("a-marker").forEach(m=>{if(m.object3D&&m.object3D.visible&&/^m\d+$/.test(m.id))r.push(+m.id.slice(1))});return r}
  function pasar(){const zs=leer(),n=zs.length;
   /* "user" es solo lo que se eligió tocando; si ese átomo sale de la vista, se pierde la elección */
@@ -678,7 +678,7 @@ const CAPAS=(function(){
 (function(){
  const TH=AFRAME.THREE,EJE=new TH.Vector3(0,0,1),EJX=new TH.Vector3(1,0,0),DIAG=new TH.Vector3(1,0,1).normalize(),K=.01,q=new TH.Quaternion(),qy=new TH.Quaternion(),qd=new TH.Quaternion(),qm=new TH.Quaternion(),qc=new TH.Quaternion(),a=new TH.Vector3(),b2=new TH.Vector3(),ce=document.querySelector("a-entity[camera]");
  const st=document.createElement("style");st.textContent="a-scene,a-scene canvas,video{touch-action:none}";document.head.appendChild(st);
- const ui=e=>e.target&&e.target.closest&&e.target.closest("#ui,#capb,#capp,#back,#fijar,#fhint,#info,#datb,#datp,#tut,#tutb,#ionb");
+ const ui=e=>e.target&&e.target.closest&&e.target.closest("#ui,#capb,#capp,#back,#fijar,#fhint,#info,#datb,#datp,#tut,#tutb,#ionb,#genb,#genp,#elb,#elp");
  const marcadores=()=>[...document.querySelectorAll("a-marker")];
  const GV=.7;let ON0=0;try{ON0=localStorage.getItem("giro")==="1"?1:0}catch(e){}
  /* Cada átomo gira por su cuenta: g.on = rotación automática, g.ang = su ángulo, g.lock = posición original.
@@ -1928,54 +1928,150 @@ document.querySelectorAll("#mtq button").forEach(b=>b.onclick=()=>{if(S&&S.root)
 q$("mtr").onclick=()=>{if(S&&S.root)ir(3)};
 requestAnimationFrame(tick);
 })();
-</script><style>#ionb{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:15;width:min(340px,94vw);box-sizing:border-box;padding:8px 10px;border-radius:16px;background:rgba(8,12,24,.8);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;font:13px system-ui,sans-serif;text-align:center;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+</script><style>#genb,#elb{position:fixed;bottom:calc(52px + env(safe-area-inset-bottom,0px));z-index:29;padding:7px 14px;border-radius:18px;border:0;background:rgba(5,7,13,.7);color:#fff;font:14px system-ui,sans-serif;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#genb{left:calc(8px + env(safe-area-inset-left,0px))}
+#elb{right:calc(8px + env(safe-area-inset-right,0px))}
+#genb.on,#elb.on{background:rgba(61,230,255,.28)}
+#genb.act,#elb.act{box-shadow:0 0 0 1.5px #3de6ff inset}
+#genb[hidden],#elb[hidden],#genp[hidden],#elp[hidden]{display:none}
+#genp,#elp{position:fixed;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:31;width:min(290px,86vw);max-height:calc(100vh - 190px);overflow-y:auto;box-sizing:border-box;padding:10px 10px 12px;border-radius:16px;background:rgba(8,12,24,.92);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;font:14px system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.45)}
+#genp{left:calc(8px + env(safe-area-inset-left,0px))}
+#elp{right:calc(8px + env(safe-area-inset-right,0px))}
+.fh{font-size:12px;letter-spacing:.5px;color:#9fb0d0;margin:0 2px 4px}
+.fh span{font-weight:400;opacity:.8}
+.fr{display:flex;gap:10px;align-items:flex-start;width:100%;box-sizing:border-box;text-align:left;margin-top:6px;padding:10px;border-radius:12px;border:1.5px solid rgba(255,255,255,.18);background:transparent;color:#cfd8ee;font:13px system-ui,sans-serif;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.fr i{flex:none;margin-top:3px;width:11px;height:11px;border-radius:50%;border:2px solid #3de6ff}
+.fr.on{border-color:#3de6ff;background:rgba(61,230,255,.12);color:#fff}
+.fr.on i{background:#3de6ff;box-shadow:0 0 8px #3de6ff}
+.fr b{display:block;font:600 14px system-ui,sans-serif;color:inherit}
+.fr small{display:block;margin-top:2px;color:#9fb0d0;line-height:1.3;font-size:12px}
+.fr.dis{opacity:.5}
+.fr.dis small.msg{color:#ffb86b}
+.fv{margin:8px 2px 0;font-size:12.5px;color:#9fb0d0;line-height:1.35}
+body.ocultar-crb #crb,body.ocultar-mtb #mtb{display:none!important}</style><script>(function(){
+/* ---------- Paneles «General» y «Elemento» (como Capas) ----------
+   «General» (abajo a la izquierda): las funciones que sirven para CUALQUIER átomo. Se elige una a la vez; su panel de control aparece abajo y actúa sobre el átomo a la vista.
+   «Elemento» (abajo a la derecha): lo propio del elemento seleccionado. Solo aparece si ese elemento tiene algo (SIEMPRE=true para que aparezca siempre).
+   Para agregar una función general:   FUNC.gen.push({id,nombre,desc,disp:(z,n)=>({ok:true}) o ({ok:false,msg:"…"}),alCambiar:on=>{…}});FUNC.refrescar();   y leer FUNC.activo===id.
+   Para agregar algo de un elemento:   FUNC.el[Z]=(FUNC.el[Z]||[]).concat({id,nombre,desc,on:()=>bool,set:v=>{…}});FUNC.refrescar(). */
+try{
+const SIEMPRE=false,DAT=window.__DAT||{},$=id=>document.getElementById(id);
+const F=window.FUNC={gen:[],el:{},activo:null};
+const mkB=(id,t)=>{const b=document.createElement("button");b.id=id;b.type="button";b.textContent=t;b.setAttribute("aria-expanded","false");document.body.appendChild(b);return b},
+ mkP=id=>{const p=document.createElement("div");p.id=id;p.hidden=true;document.body.appendChild(p);return p};
+const gb=mkB("genb","General"),eb=mkB("elb","Elemento"),gp=mkP("genp"),ep=mkP("elp");
+/* lo propio de los metales pesados: sus controles de siempre (los mismos botones), que acá se pueden mostrar u ocultar. Por defecto, visibles como antes */
+let guard={};try{guard=JSON.parse(localStorage.getItem("elfn")||"{}")||{}}catch(e){}
+const hud=(id,css)=>({id,on:()=>guard[id]!==0,set:v=>{guard[id]=v?1:0;document.body.classList.toggle("ocultar-"+css,!v);try{localStorage.setItem("elfn",JSON.stringify(guard))}catch(e){}}});
+F.el[24]=[Object.assign(hud("cr","crb"),{nombre:"Estados de oxidación y toxicidad",desc:"Sacá y poné electrones (del Cr⁰ al Cr⁶⁺) y mirá por qué el Cr⁶⁺ es tan tóxico."})];
+[33,48,82].forEach(z=>F.el[z]=[Object.assign(hud("mt"+z,"mtb"),{nombre:"Toxicidad del metal",desc:"Qué estado es tóxico, a quién imita dentro de la célula y cómo se remedia."})]);
+for(const z in F.el)F.el[z].forEach(f=>{if(!f.on())document.body.classList.add("ocultar-"+(+z===24?"crb":"mtb"))});
+const S=()=>window.SEL||{z:null,n:0};
+const fila=(nombre,desc,on,dis,msg)=>{const b=document.createElement("button");b.type="button";b.className="fr"+(on?" on":"")+(dis?" dis":"");b.setAttribute("aria-pressed",!!on);
+ b.innerHTML="<i></i><span><b></b><small></small>"+(dis&&msg?"<small class=\"msg\"></small>":"")+"</span>";
+ b.querySelector("b").textContent=nombre;b.querySelector("small").textContent=desc;if(dis&&msg)b.querySelector(".msg").textContent=msg;return b};
+function rGen(){const s=S();gp.textContent="";
+ const h=document.createElement("div");h.className="fh";h.textContent="Funciones generales";gp.appendChild(h);
+ const hs=document.createElement("div");hs.className="fv";hs.textContent="Sirven para cualquier átomo: se elige una y actúa sobre el que tengas a la vista.";gp.appendChild(hs);
+ F.gen.forEach(f=>{const d=f.disp?f.disp(s.z,s.n):{ok:true},b=fila(f.nombre,f.desc,F.activo===f.id,!d.ok,d.msg);
+  b.addEventListener("click",()=>{if(!d.ok)return;F.set(F.activo===f.id?null:f.id);if(F.activo===f.id)cerrar(gp,gb)});gp.appendChild(b)});
+ gb.classList.toggle("act",F.activo!=null)}
+function rEl(){const s=S(),z=s.z,it=z!=null?F.el[z]||[]:[];
+ eb.hidden=!(SIEMPRE||it.length)||z==null;if(eb.hidden){ep.hidden=true;eb.classList.remove("on");eb.setAttribute("aria-expanded","false")}
+ ep.textContent="";const d=DAT[z];
+ const h=document.createElement("div");h.className="fh";h.textContent="Funciones del elemento";if(d){const sp=document.createElement("span");sp.textContent=" · "+d.n;h.appendChild(sp)}ep.appendChild(h);
+ if(!it.length){const e=document.createElement("div");e.className="fv";e.textContent="Este elemento todavía no tiene funciones propias.";ep.appendChild(e)}
+ it.forEach(f=>{const b=fila(f.nombre,f.desc,f.on());b.addEventListener("click",()=>{f.set(!f.on());rEl()});ep.appendChild(b)})}
+function cerrar(p,b){p.hidden=true;b.classList.remove("on");b.setAttribute("aria-expanded","false")}
+function abrir(p,b,r,otro,ob){if(p.hidden){r();cerrar(otro,ob);p.hidden=false;b.classList.add("on");b.setAttribute("aria-expanded","true")}else cerrar(p,b)}
+gb.addEventListener("click",()=>abrir(gp,gb,rGen,ep,eb));
+eb.addEventListener("click",()=>abrir(ep,eb,rEl,gp,gb));
+F.set=function(id){const antes=F.activo;F.activo=id;F.gen.forEach(f=>{const on=f.id===id;if(f.alCambiar&&(f.id===antes)!==on)try{f.alCambiar(on)}catch(e){console.error(e)}});rGen()};
+F.refrescar=()=>{rGen();rEl()};
+if(window.SEL)window.SEL.on(()=>{rEl();if(!gp.hidden)rGen()});
+rGen();rEl();
+}catch(e){console.error("paneles:",e)}
+})();
+</script>
+<style>#ionb{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:15;width:min(340px,94vw);box-sizing:border-box;padding:8px 10px 10px;border-radius:16px;background:rgba(8,12,24,.82);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;font:13px system-ui,sans-serif;text-align:center;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #ionb[hidden]{display:none}
-#ionb b{display:block;font:600 20px system-ui,sans-serif}
-#ionb .bar{height:8px;border-radius:5px;background:rgba(255,255,255,.14);overflow:hidden;margin:6px 0 7px}
+#ionb b#ionl{display:block;font:600 20px system-ui,sans-serif}
+#ionb #ionc{position:absolute;top:6px;right:8px;width:28px;height:28px;padding:0;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font:600 14px system-ui,sans-serif}
+#ionb .bar{height:12px;border-radius:7px;background:rgba(255,255,255,.14);overflow:hidden;margin:6px 0 3px}
 #ionb .bar[hidden]{display:none}
 #ionb .bar i{display:block;height:100%;width:0;background:#3da5ff}
-#ionb .rw{display:flex;gap:8px;align-items:center;justify-content:center}
-#ionb button{padding:9px 14px;border-radius:12px;border:1.5px solid rgba(255,255,255,.25);background:rgba(8,12,24,.6);color:#fff;font:13px system-ui,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#ionb #ione{font-size:12px;color:#c9d6f0;min-height:15px}
+#ionb #ione[hidden]{display:none}
+#ionb #ione b{font:600 12px system-ui,sans-serif;color:#fff}
+#ionb .rw{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:6px}
+#ionb button{border-radius:12px;border:1.5px solid rgba(255,255,255,.25);background:rgba(8,12,24,.6);color:#fff;font:13px system-ui,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#ionb #ionh{flex:1;min-height:58px;padding:8px 14px;font:700 17px system-ui,sans-serif;border-color:#3da5ff;background:rgba(61,165,255,.22)}
+#ionb #ionh:active{transform:scale(.96);background:rgba(61,165,255,.45)}
+#ionb #ionh.go{animation:ionp 1s ease-out infinite}
+@keyframes ionp{0%{box-shadow:0 0 0 0 rgba(61,165,255,.55)}100%{box-shadow:0 0 0 14px rgba(61,165,255,0)}}
+#ionb #ionr{flex:1;min-height:46px;padding:8px 14px}
 #ionb button[hidden]{display:none}
-#ionb button:disabled{opacity:.35}
+#ionb button:disabled{opacity:.35;animation:none}
 #ionb small{display:block;margin-top:6px;color:#c9d6f0;line-height:1.3}
 #ionb #ionw[hidden]{display:none}
 #ionb .sc{position:relative;height:6px;border-radius:4px;margin-top:8px;background:linear-gradient(90deg,#3da5ff,#ffd84a,#ff4d4d)}
 #ionb .sc i{position:absolute;top:-4px;width:3px;height:14px;margin-left:-1.5px;border-radius:2px;background:#fff;box-shadow:0 0 4px rgba(0,0,0,.6)}
-#ionb .lg{display:flex;justify-content:space-between;margin-top:3px;font-size:10.5px;color:#9fb0d0}</style><div id="ionb" hidden><b id="ionl"></b><div class="bar" id="ionv"><i id="iont"></i></div><div class="rw"><button id="ionh" type="button">Mantené para tirar del electrón</button><button id="ionr" type="button" hidden>Devolver el electrón</button></div><small id="iontx"></small><div id="ionw"><div class="sc"><i id="ionk"></i></div><div class="lg"><span>Más fácil de arrancar</span><span>Más difícil</span></div></div></div><script>(function(){
-/* ---------- Tirá del electrón (primera energía de ionización) ----------
-   Con UN solo átomo a la vista: se mantiene apretado el botón y el electrón más externo se estira hacia afuera con una banda elástica.
-   Cuanto mayor es la primera energía de ionización del elemento (dato de la tabla), más tiempo hay que sostener. Si se suelta antes, el electrón vuelve.
-   Si se llega hasta el final, el electrón sale disparado y el átomo queda como catión (X⁺). «Devolver el electrón» lo repone.
-   Es un módulo aparte: no toca los demás. ?ion=0 lo apaga. No actúa en Cr, As, Cd ni Pb (tienen su propio panel) ni con 2 o más átomos a la vista (ahí manda la unión).
-   Sin dato de ionización (del 105 en adelante) muestra el cartel «sin datos experimentales». Los electrones que están fundidos en una sola malla no se pueden sacar por separado. */
+#ionb .lg{display:flex;justify-content:space-between;margin-top:3px;font-size:10.5px;color:#9fb0d0}</style><div id="ionb" hidden><button id="ionc" type="button" aria-label="Cerrar">✕</button><b id="ionl"></b><div class="bar" id="ionv"><i id="iont"></i></div><div id="ione"></div><div class="rw"><button id="ionh" type="button">¡Tocá rápido!</button><button id="ionr" type="button" hidden>Devolver el electrón</button></div><small id="iontx"></small><div id="ionw"><div class="sc"><i id="ionk"></i></div><div class="lg"><span>Más fácil de arrancar</span><span>Más difícil</span></div></div></div><script>(function(){
+/* ---------- Tirá del electrón: minijuego de la primera energía de ionización ----------
+   Se activa desde «General». Con UN solo átomo a la vista se toca el botón grande lo más rápido posible: cada toque estira un poco el electrón más externo,
+   pero el núcleo lo retiene y, si se frena, vuelve. Cuanto mayor es la primera energía de ionización del elemento (dato de la tabla), más toques hacen falta
+   y más fuerte tira el núcleo hacia atrás: Cs ≈ 5 toques y ritmo tranquilo; He ≈ 30 toques y un ritmo de unos 4 por segundo para ganarle a la atracción.
+   En escena: una cadena de partículas que fluye hacia el núcleo (la atracción), el electrón que tiembla y se hincha, un pulso en el núcleo y anillos con cada toque
+   y, al arrancarlo, destello, onda de choque, chispas, estela de cometa y un «+» sobre el átomo (catión). «Devolver el electrón» lo repone con una onda hacia adentro.
+   Módulo aparte: ?ion=0 lo apaga. Cr, As, Cd y Pb tienen su propia versión (en «Elemento»); con 2 o más átomos a la vista no actúa (ahí manda la unión).
+   Sin dato de ionización (del 105 en adelante): cartel «sin datos experimentales». Un electrón fundido en una sola malla no se puede sacar por separado. */
 if(new URLSearchParams(location.search).get("ion")==="0")return;
 try{
+const F=window.FUNC;if(!F)return;
 const TH=AFRAME.THREE,DAT=window.__DAT||{},SKIP=new Set([24,33,48,82]);
-const ez=x=>x*x*(3-2*x),cl=(x,a,b)=>x<a?a:x>b?b:x,$=id=>document.getElementById(id);
-const bx=$("ionb"),lb=$("ionl"),tn=$("iont"),tv=$("ionv"),bh=$("ionh"),br=$("ionr"),tx=$("iontx"),tk=$("ionk"),tw=$("ionw");
+const ez=x=>x*x*(3-2*x),cl=(x,a,b)=>x<a?a:x>b?b:x,$=id=>document.getElementById(id),R=Math.random;
+const bx=$("ionb"),lb=$("ionl"),tn=$("iont"),tv=$("ionv"),en=$("ione"),bh=$("ionh"),br=$("ionr"),tx=$("iontx"),tk=$("ionk"),tw=$("ionw"),cx=$("ionc");
 if(!bx||!bh)return;
 const IE=[];for(const z in DAT){const v=DAT[z].ie;if(v!=null)IE.push(v)}
 if(!IE.length)return;
 const IMIN=Math.min.apply(null,IE),IMAX=Math.max.apply(null,IE);
-const N=x=>x.toLocaleString("es-AR",{minimumFractionDigits:1,maximumFractionDigits:1});
-/* de los demás átomos con dato, qué parte tiene una energía MAYOR (0 a 1) */
+const N1=x=>x.toLocaleString("es-AR",{minimumFractionDigits:1,maximumFractionDigits:1});
+const nrm=z=>{const ie=DAT[z]&&DAT[z].ie;return ie==null?0:cl((ie-IMIN)/(IMAX-IMIN),0,1)};
+const NTAP=z=>Math.round(5+25*Math.pow(nrm(z),.85)),DEC=z=>.6+1.4*nrm(z);/* toques necesarios · toques por segundo que el núcleo "devuelve" */
 const PC={};for(const z in DAT){const v=DAT[z].ie;if(v==null)continue;let hi=0,n=0;for(const y in DAT){if(y===z)continue;const w=DAT[y].ie;if(w==null)continue;n++;if(w>v)hi++}PC[z]=n?hi/n:0}
-const GL=(()=>{const c=document.createElement("canvas");c.width=c.height=64;const x=c.getContext("2d"),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,"rgba(255,255,255,1)");g.addColorStop(.3,"rgba(255,255,255,.5)");g.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=g;x.fillRect(0,0,64,64);return new TH.CanvasTexture(c)})();
-const CYL=new TH.CylinderGeometry(1,1,1,10,1),UP=new TH.Vector3(0,1,0),ZERO=new TH.Vector3(),v1=new TH.Vector3(),v2=new TH.Vector3();
-const C0=[.24,.65,1],C1=[1,.2,.15],mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
-const ST={};
-const mk=()=>({root:null,E:[],tg:null,p:0,gone:0,tf:0,hold:0,T:2,D:0,R:0,fx:null,mod:0,rad:null,flk:-1,flp:new TH.Vector3(),key:""});
+const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(_){}};
+/* texturas */
+const tex=f=>{const c=document.createElement("canvas");c.width=c.height=64;f(c.getContext("2d"));return new TH.CanvasTexture(c)};
+const GL=tex(x=>{const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,"rgba(255,255,255,1)");g.addColorStop(.3,"rgba(255,255,255,.5)");g.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=g;x.fillRect(0,0,64,64)});
+const RG=tex(x=>{const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,"rgba(255,255,255,0)");g.addColorStop(.62,"rgba(255,255,255,0)");g.addColorStop(.84,"rgba(255,255,255,1)");g.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=g;x.fillRect(0,0,64,64)});
+const BG=tex(x=>{const g=x.createRadialGradient(32,32,4,32,32,31);g.addColorStop(0,"rgba(255,120,90,1)");g.addColorStop(.8,"rgba(230,40,40,1)");g.addColorStop(1,"rgba(255,255,255,.9)");x.fillStyle=g;x.beginPath();x.arc(32,32,30,0,6.2832);x.fill();
+ x.strokeStyle="#fff";x.lineWidth=7;x.lineCap="round";x.beginPath();x.moveTo(32,16);x.lineTo(32,48);x.moveTo(16,32);x.lineTo(48,32);x.stroke()});
+const CYL=new TH.CylinderGeometry(1,1,1,10,1),UP=new TH.Vector3(0,1,0),ZERO=new TH.Vector3(),v1=new TH.Vector3(),v2=new TH.Vector3(),v3=new TH.Vector3();
+const C0=[.24,.65,1],C1=[1,.2,.15],CW=[1,.93,.6],mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+const ST={},NT=34,BN=48,TL=22;/* cuentas de la cadena de atracción · chispas · puntos de la estela */
+const mk=()=>({root:null,E:[],tg:null,p:0,kick:0,pulse:0,taps:0,t0:0,dur:0,gone:0,tf:0,N:8,dec:1,D:0,R:0,fx:null,mod:0,rad:null,key:"",ph:[R()*6.28,R()*6.28],
+ bp:new Float32Array(BN*3),bv:new Float32Array(BN*3),bl:new Float32Array(BN),bd:new Float32Array(BN),bi:0,hist:[],pend:0});
 function parts(z){const m=$("m"+z),w=m&&m.querySelector(":scope > a-entity"),i=w&&w.querySelector("[gltf-model]"),r=i&&i.getObject3D&&i.getObject3D("mesh");return r?{m,w,inner:i,r}:null}
 function link(m,a,b,r){v2.copy(b).sub(a);const l=v2.length();m.visible=l>1e-6&&r>0;if(!m.visible)return;m.position.copy(a).addScaledVector(v2,.5);m.quaternion.setFromUnitVectors(UP,v2.divideScalar(l));m.scale.set(r,l,r)}
 /* la radioactividad mueve a los electrones de su lista: el que tiramos sale de esa lista mientras dura y vuelve después */
 function rad(z,s,out){const a=window.__RAD&&window.__RAD.AT&&window.__RAD.AT[z];if(!a||!a.E)return;
  if(out){const i=s.tg?a.E.findIndex(e=>e.o===s.tg.o):-1;if(i>=0)s.rad=a.E.splice(i,1)[0]}
  else if(s.rad){if(!a.E.some(e=>e.o===s.rad.o))a.E.push(s.rad);s.rad=null}}
+/* partículas: UNA malla de puntos por grupo (una sola llamada de dibujo); lo apagado se pone en negro y la mezcla aditiva no lo muestra */
+function mkPts(n){const geo=new TH.BufferGeometry(),pos=new Float32Array(n*3),col=new Float32Array(n*3);
+ geo.setAttribute("position",new TH.BufferAttribute(pos,3));geo.setAttribute("color",new TH.BufferAttribute(col,3));
+ const mat=new TH.PointsMaterial({size:1,map:GL,vertexColors:true,transparent:true,blending:TH.AdditiveBlending,depthWrite:false,sizeAttenuation:true});
+ const pts=new TH.Points(geo,mat);pts.frustumCulled=false;pts.renderOrder=19;pts.visible=false;return{pts,pos,col,n,geo,mat}}
+const put=(p,i,x,y,z,c,k)=>{const a=i*3;p.pos[a]=x;p.pos[a+1]=y;p.pos[a+2]=z;p.col[a]=c[0]*k;p.col[a+1]=c[1]*k;p.col[a+2]=c[2]*k};
+const off=(p,i)=>{const a=i*3;p.col[a]=p.col[a+1]=p.col[a+2]=0};
+const flush=p=>{p.geo.attributes.position.needsUpdate=true;p.geo.attributes.color.needsUpdate=true;p.pts.visible=true};
 function mkfx(P){const g=new TH.Group();g.name="fx_ion";
- const band=new TH.Mesh(CYL,new TH.MeshBasicMaterial({color:0x3da5ff,transparent:true,opacity:.8,depthWrite:false}));band.visible=false;band.renderOrder=19;
- const glow=new TH.Sprite(new TH.SpriteMaterial({map:GL,color:0x3da5ff,transparent:true,blending:TH.AdditiveBlending,depthWrite:false}));glow.visible=false;glow.renderOrder=20;
- g.add(band,glow);P.inner.object3D.add(g);return{g,band,glow}}
+ const spr=(map,col)=>{const sp=new TH.Sprite(new TH.SpriteMaterial({map,color:col,transparent:true,blending:TH.AdditiveBlending,depthWrite:false}));sp.visible=false;sp.renderOrder=20;g.add(sp);return sp};
+ const core=new TH.Mesh(CYL,new TH.MeshBasicMaterial({color:0x3da5ff,transparent:true,opacity:.5,depthWrite:false}));core.visible=false;core.renderOrder=19;
+ const badge=new TH.Sprite(new TH.SpriteMaterial({map:BG,transparent:true,depthTest:false}));badge.visible=false;badge.renderOrder=22;
+ const fx={g,core,glow:spr(GL,0x3da5ff),nuc:spr(GL,0x3da5ff),badge,rings:[0,1,2,3].map(()=>({s:spr(RG,0xffffff),t:-1,dur:.5,a:0,b:1,pos:new TH.Vector3(),col:C0,op:1})),fine:mkPts(NT+BN),trail:mkPts(TL)};
+ g.add(core,badge,fx.fine.pts,fx.trail.pts);P.inner.object3D.add(g);return fx}
+function ring(fx,pos,a,b,dur,col,op){const r=fx.rings.find(q=>q.t<0)||fx.rings[0];r.t=0;r.dur=dur;r.a=a;r.b=b;r.pos.copy(pos);r.col=col;r.op=op}
 /* los electrones sueltos del modelo (las mallas «Electron_n#…»); se elige el de la capa más externa */
 function setup(z,P,s){
  const root=P.r;root.updateWorldMatrix(true,true);
@@ -1986,61 +2082,106 @@ function setup(z,P,s){
   mm.multiplyMatrices(im,o.matrixWorld);const s3=new TH.Vector3().setFromMatrixScale(mm),c=bs.center.clone().applyMatrix4(mm),rl=bs.radius*Math.max(s3.x,s3.y,s3.z);
   if(!(rl>0)||rl/Math.max(c.length(),1e-9)>=.8)return;/* varios electrones en una sola malla: no se pueden mover por separado */
   pm.copy(o.parent.matrixWorld).invert().multiply(root.matrixWorld);
-  const n=CAPAS.nivel(o);
-  E.push({o,base:o.position.clone(),sc0:o.scale.clone(),c,r:c.length(),rl,dir:c.length()>1e-9?c.clone().normalize():new TH.Vector3(0,1,0),n,nn:n==null?-1:n,m3:new TH.Matrix3().setFromMatrix4(pm),cur:c.clone()})});
+  const n=CAPAS.nivel(o),dir=c.length()>1e-9?c.clone().normalize():new TH.Vector3(0,1,0),pa=new TH.Vector3().crossVectors(dir,Math.abs(dir.y)<.9?UP:new TH.Vector3(1,0,0)).normalize();
+  E.push({o,base:o.position.clone(),sc0:o.scale.clone(),c,r:c.length(),rl,dir,pa,pb:new TH.Vector3().crossVectors(dir,pa).normalize(),n,nn:n==null?-1:n,m3:new TH.Matrix3().setFromMatrix4(pm),cur:c.clone()})});
  let tg=null;for(const e of E)if(!tg||e.nn>tg.nn||(e.nn===tg.nn&&e.r>tg.r))tg=e;
  if(s.fx&&s.fx.g.parent)s.fx.g.parent.remove(s.fx.g);
  s.root=root;s.E=E;s.tg=tg;s.R=E.length?Math.max.apply(null,E.map(e=>e.r)):0;s.D=tg?Math.max(s.R*.75,tg.rl*6):0;
- const ie=DAT[z]&&DAT[z].ie;s.T=ie==null?3:1.2+3.3*cl((ie-IMIN)/(IMAX-IMIN),0,1);/* segundos que hay que sostener: de ~1,2 (Cs) a ~4,5 (He) */
- s.p=0;s.gone=0;s.tf=0;s.hold=0;s.mod=0;s.rad=null;s.flk=-1;s.key="";s.fx=mkfx(P)}
-function flash(s,pos){s.flk=0;s.flp.copy(pos)}
+ s.N=NTAP(z);s.dec=DEC(z);
+ s.p=0;s.kick=0;s.pulse=0;s.taps=0;s.gone=0;s.tf=0;s.mod=0;s.rad=null;s.key="";s.hist.length=0;s.bl.fill(0);s.pend=0;s.fx=mkfx(P)}
+function clearFx(s){const fx=s.fx;if(!fx)return;
+ fx.core.visible=fx.glow.visible=fx.nuc.visible=fx.badge.visible=false;fx.rings.forEach(r=>{r.t=-1;r.s.visible=false});
+ for(let i=0;i<fx.fine.n;i++)off(fx.fine,i);for(let i=0;i<fx.trail.n;i++)off(fx.trail,i);flush(fx.fine);flush(fx.trail);fx.fine.pts.visible=fx.trail.pts.visible=false;
+ s.bl.fill(0);s.hist.length=0}
 function restore(z,s,fl){const e=s.tg;
  if(e){e.o.position.copy(e.base);e.o.scale.copy(e.sc0);e.o.visible=true;try{CAPAS.aplicarModelo(s.root)}catch(_){}}
- s.p=0;s.gone=0;s.tf=0;s.hold=0;s.mod=0;rad(z,s,0);s.key="";
- if(s.fx){s.fx.band.visible=false;s.fx.glow.visible=false}
- if(fl&&e)flash(s,e.c)}
-function idleAll(){for(const z in ST){const s=ST[z];if(s.mod||s.gone||s.p>0)restore(+z,s,false)}}
-function apply(z,s,dt){
- const e=s.tg,fx=s.fx,root=s.root;
+ const estaba=s.gone;s.p=0;s.kick=0;s.pulse=0;s.taps=0;s.gone=0;s.tf=0;s.mod=0;rad(z,s,0);s.key="";clearFx(s);
+ if(fl&&e&&s.fx){ring(s.fx,ZERO,s.R*1.5,s.R*.15,.55,CW,.8);ring(s.fx,e.c,e.rl*20,e.rl*2,.5,C0,.9);vib(estaba?[10,30,10]:10)}}
+function idleAll(){for(const z in ST){const s=ST[z];if(s.mod||s.gone||s.p>0||s.kick>0)restore(+z,s,false)}}
+function burst(s,pos,n,sp){for(let k=0;k<n;k++){const i=s.bi=(s.bi+1)%BN,a=i*3;
+ v3.set(R()*2-1,R()*2-1,R()*2-1);if(v3.lengthSq()<1e-4)v3.set(0,1,0);v3.normalize();
+ s.bp[a]=pos.x;s.bp[a+1]=pos.y;s.bp[a+2]=pos.z;const v=sp*(.35+R()*.9);s.bv[a]=v3.x*v;s.bv[a+1]=v3.y*v;s.bv[a+2]=v3.z*v;s.bd[i]=s.bl[i]=.45+R()*.55}}
+/* un toque: el electrón se estira un poco y el núcleo lo tira de vuelta */
+function tap(){const S=window.SEL,s=S&&S.n===1&&S.z!=null?ST[S.z]:null;
+ if(!s||!s.tg||s.gone||F.activo!=="ion"||bh.disabled)return;
+ const now=performance.now()/1000;if(!s.taps)s.t0=now;s.taps++;
+ s.p=Math.min(1,s.p+1/s.N);s.kick=Math.min(.2,s.kick+.06+.05*(1-s.p));s.pulse=1;s.pend|=1;vib(8)}
+/* un cuadro de la escena de un átomo (z) */
+function apply(z,s,dt,t){
+ const e=s.tg,fx=s.fx,root=s.root,ws=(root.getWorldScale(v1).x)||1;
  fx.g.position.copy(root.position);fx.g.quaternion.copy(root.quaternion);fx.g.scale.copy(root.scale);
- let D=0,f=1;
- if(s.gone){D=s.D+s.R*3.5*s.tf*(1+s.tf);f=1-ez(cl(s.tf/.8,0,1))}else D=ez(s.p)*s.D;
- if(s.p>0||s.gone){
+ let D=0,f=1,sw=1;
+ if(s.gone){D=s.D+s.R*3.5*s.tf*(1+s.tf);f=1-ez(cl(s.tf/.8,0,1))}
+ else{D=cl(ez(s.p)+s.kick,0,1)*s.D;sw=1+.35*s.p+1.4*s.kick}
+ const tr=s.gone?0:s.p*s.p*e.rl*.55;/* el electrón tiembla cada vez más */
+ if(s.p>0||s.gone||s.kick>.002){
   if(!s.mod){s.mod=1;rad(z,s,1)}
-  v1.copy(e.dir).multiplyScalar(D);e.cur.copy(e.c).add(v1);
+  v1.copy(e.dir).multiplyScalar(D);
+  if(tr>0)v1.addScaledVector(e.pa,Math.sin(t*41+s.ph[0])*tr).addScaledVector(e.pb,Math.sin(t*33+s.ph[1])*tr);
+  e.cur.copy(e.c).add(v1);
   v1.applyMatrix3(e.m3);e.o.position.set(e.base.x+v1.x,e.base.y+v1.y,e.base.z+v1.z);
-  e.o.scale.copy(e.sc0).multiplyScalar(Math.max(f,1e-4));
+  e.o.scale.copy(e.sc0).multiplyScalar(Math.max(f*sw,1e-4));
   if(s.gone&&s.tf>=.8)e.o.visible=false;/* Capas podría volver a mostrarlo: se vuelve a apagar en cada cuadro */
  }
- const col=mix(C0,C1,s.gone?0:s.p),showB=!s.gone&&s.p>.01;
- fx.band.visible=showB;
- if(showB){link(fx.band,ZERO,e.cur,e.rl*.22*(1-.6*s.p));fx.band.material.color.setRGB(col[0],col[1],col[2]);fx.band.material.opacity=.35+.5*s.p}
- let gl=0,gs=0,gc=col,gp=e.cur;
- if(s.flk>=0){s.flk+=dt;const u=s.flk/.5;if(u>=1)s.flk=-1;else{gl=.95*(1-u);gs=e.rl*(7+28*u);gc=[1,.92,.55];gp=s.flp}}
- else if(!s.gone&&s.p>.01){gl=.25+.6*s.p;gs=e.rl*(3+5*s.p)}
- fx.glow.visible=gl>.01;
- if(fx.glow.visible){fx.glow.position.copy(gp);fx.glow.scale.setScalar(gs);fx.glow.material.color.setRGB(gc[0],gc[1],gc[2]);fx.glow.material.opacity=gl}}
+ const col=mix(C0,C1,s.gone?0:Math.pow(s.p,.8));
+ /* anillos y chispas de cada toque */
+ if(s.pend&1){s.pend&=~1;ring(fx,ZERO,s.R*.25,s.R*(.9+.25*s.p),.45,col,.5+.3*s.p);burst(s,e.cur,3+((s.p*4)|0),e.rl*7)}
+ /* cadena de partículas que fluye hacia el núcleo: la atracción */
+ const fine=fx.fine,tens=!s.gone&&(s.p>.004||s.kick>.01);
+ if(tens){const flow=.6+1.2*nrm(z)+1.5*s.p,A=e.rl*(.35+1.2*s.p)+e.rl*3*s.kick;
+  for(let i=0;i<NT;i++){const u=(i/NT+t*flow)%1,w=Math.sin(Math.PI*u),a=w*A,sa=Math.sin(t*19+i*1.9),cb=Math.cos(t*23+i*1.3),
+    x=e.cur.x*(1-u)+(e.pa.x*sa+e.pb.x*cb)*a,y=e.cur.y*(1-u)+(e.pa.y*sa+e.pb.y*cb)*a,zz=e.cur.z*(1-u)+(e.pa.z*sa+e.pb.z*cb)*a;
+   put(fine,i,x,y,zz,mix(col,CW,.25*w),Math.pow(w,.7)*(.5+.5*Math.min(1,s.p*1.6+s.kick*4)))}}
+ else for(let i=0;i<NT;i++)off(fine,i);
+ /* chispas */
+ for(let i=0;i<BN;i++){const a=i*3;
+  if(s.bl[i]>0){s.bl[i]-=dt;const k=Math.exp(-2.2*dt);s.bp[a]+=s.bv[a]*dt;s.bp[a+1]+=s.bv[a+1]*dt;s.bp[a+2]+=s.bv[a+2]*dt;s.bv[a]*=k;s.bv[a+1]*=k;s.bv[a+2]*=k;
+   const u=Math.max(0,s.bl[i]/s.bd[i]);put(fine,NT+i,s.bp[a],s.bp[a+1],s.bp[a+2],mix([1,.5,.2],CW,u),u*u*1.2)}
+  else off(fine,NT+i)}
+ fine.mat.size=e.rl*2*ws;flush(fine);
+ /* hilo fino que acompaña a la cadena */
+ fx.core.visible=tens;
+ if(tens){link(fx.core,ZERO,e.cur,e.rl*.1*(1-.5*s.p));fx.core.material.color.setRGB(col[0],col[1],col[2]);fx.core.material.opacity=.18+.3*s.p}
+ /* resplandor del electrón y del núcleo */
+ s.pulse*=Math.exp(-7*dt);
+ let gl=0,gs=0;
+ if(!s.gone&&s.p>.004){gl=.3+.6*s.p+s.kick*2;gs=e.rl*(3+5*s.p+8*s.kick)}
+ fx.glow.visible=gl>.01;if(fx.glow.visible){fx.glow.position.copy(e.cur);fx.glow.scale.setScalar(gs);fx.glow.material.color.setRGB(col[0],col[1],col[2]);fx.glow.material.opacity=Math.min(1,gl)}
+ const nl=s.gone?Math.max(0,.9-s.tf*1.2):(s.p>.004?.1+.5*s.p+.5*s.pulse:0);
+ fx.nuc.visible=nl>.01;if(fx.nuc.visible){fx.nuc.position.copy(ZERO);fx.nuc.scale.setScalar(s.R*(.5+.3*s.p+.5*s.pulse+(s.gone?1.2*s.tf:0)));const nc=s.gone?CW:col;fx.nuc.material.color.setRGB(nc[0],nc[1],nc[2]);fx.nuc.material.opacity=Math.min(1,nl)}
+ /* estela del electrón arrancado */
+ const tr2=fx.trail;
+ if(s.gone&&s.tf<1.1){if(s.tf<.8)s.hist.push(e.cur.clone());if(s.hist.length>TL)s.hist.shift();
+  for(let i=0;i<TL;i++){const h=s.hist[s.hist.length-1-i];if(h){const k=Math.max(0,1-i/TL-Math.max(0,s.tf-.8)*3);put(tr2,i,h.x,h.y,h.z,mix(CW,[1,.45,.2],i/TL),k*k*.9)}else off(tr2,i)}}
+ else for(let i=0;i<TL;i++)off(tr2,i);
+ tr2.mat.size=e.rl*2.2*ws;flush(tr2);
+ /* anillos */
+ for(const r of fx.rings){if(r.t<0){r.s.visible=false;continue}r.t+=dt;const u=r.t/r.dur;if(u>=1){r.t=-1;r.s.visible=false;continue}
+  const k=1-(1-u)*(1-u);r.s.visible=true;r.s.position.copy(r.pos);r.s.scale.setScalar(r.a+(r.b-r.a)*k);r.s.material.color.setRGB(r.col[0],r.col[1],r.col[2]);r.s.material.opacity=r.op*(1-u)}
+ /* «+» del catión: aparece con un rebote */
+ fx.badge.visible=!!s.gone&&s.tf>.05;
+ if(fx.badge.visible){const u=cl((s.tf-.05)/.4,0,1),b=1+2.2*Math.pow(u-1,3)+1.2*Math.pow(u-1,2);fx.badge.position.set(0,s.R*1.3+e.rl*2,0);fx.badge.scale.setScalar(s.R*.34*Math.max(b,0)+1e-4)}}
 /* textos y botones según el estado; solo se reescriben cuando cambian */
-function render(z,d,mode){
+function render(z,d,mode,s){
  const sym=d.s||"",ie=d.ie;
  lb.textContent=mode==="gone"?sym+"⁺":sym;
- bh.hidden=mode==="gone"||mode==="nodata";br.hidden=mode!=="gone";bh.disabled=mode==="nomesh"||mode==="off";
- tv.hidden=mode==="nodata"||mode==="nomesh"||mode==="off";tw.hidden=mode==="nodata";
+ bh.hidden=mode==="gone"||mode==="nodata";br.hidden=mode!=="gone";bh.disabled=mode==="nomesh"||mode==="off";bh.classList.toggle("go",mode==="idle");
+ tv.hidden=mode==="nodata"||mode==="nomesh"||mode==="off";en.hidden=tv.hidden;tw.hidden=mode==="nodata";
  let t="";
  if(mode==="nodata")t="Sin datos experimentales de ionización para este elemento.";
  else{
-  const pc=Math.round((PC[z]||0)*100),dato="1.ª energía de ionización: <b style=\"display:inline;font:600 13px system-ui,sans-serif\">"+N(ie)+" kJ/mol</b><br>"+(pc>=50?"Cuesta menos que en el "+pc+" % de los átomos.":"Cuesta más que en el "+(100-pc)+" % de los átomos.");
+  const pc=Math.round((PC[z]||0)*100),dato="1.ª energía de ionización: <b style=\"display:inline;font:600 13px system-ui,sans-serif\">"+N1(ie)+" kJ/mol</b><br>"+(pc>=50?"Cuesta menos que en el "+pc+" % de los átomos.":"Cuesta más que en el "+(100-pc)+" % de los átomos.");
   if(mode==="nomesh")t="Este modelo no permite sacar un electrón por separado.<br>"+dato;
   else if(mode==="off")t="Activá «Electrones» en Capas para ver cómo se arranca.<br>"+dato;
-  else if(mode==="gone")t="Quedó el catión "+sym+"⁺: perdió su electrón más externo.<br>"+dato;
-  else t="Mantené apretado y tirá del electrón más externo: cuanto mayor la energía de ionización, más cuesta.<br>"+dato;
+  else if(mode==="gone")t="¡Lo arrancaste! "+s.taps+" toque"+(s.taps===1?"":"s")+" en "+N1(s.dur)+" s (este átomo pedía "+s.N+" como mínimo).<br>Quedó el catión "+sym+"⁺: perdió su electrón más externo.<br>"+dato;
+  else t="Tocá el botón lo más rápido que puedas: el núcleo retiene al electrón y, si frenás, lo tira de vuelta.<br>"+dato;
   tk.style.left=(100*cl((ie-IMIN)/(IMAX-IMIN),0,1))+"%"}
  tx.innerHTML=t}
 let last=0;
 function frame(now){requestAnimationFrame(frame);
  const dt=Math.max(0,Math.min(.1,(now-last)/1000||0));last=now;
  const S=window.SEL;if(!S)return;
- if(S.n>=2){idleAll();bx.hidden=true;return}
+ if(F.activo!=="ion"||S.n>=2){idleAll();bx.hidden=true;return}
  const z=S.z;if(z==null||S.n<1||SKIP.has(z)){bx.hidden=true;return}
  const P=parts(z),vis=!!(P&&P.m.object3D.visible);bx.hidden=!vis;if(!vis)return;
  const d=DAT[z]||{},s=ST[z]||(ST[z]=mk());
@@ -2049,23 +2190,28 @@ function frame(now){requestAnimationFrame(frame);
  if(!shown&&tg&&(s.mod||s.gone||s.p>0))restore(z,s,false);
  let mode=d.ie==null?"nodata":!tg?"nomesh":!shown?"off":s.gone?"gone":"idle";
  if(mode==="idle"){
-  if(s.hold)s.p=Math.min(1,s.p+dt/s.T);else s.p=Math.max(0,s.p-dt*2.2);
-  if(s.p>=1){s.gone=1;s.tf=0;s.hold=0;s.p=1;mode="gone";flash(s,v2.copy(tg.dir).multiplyScalar(s.D).add(tg.c))}
-  else if(s.p<=0&&s.mod)restore(z,s,false)}
+  if(s.p<1){s.p=Math.max(0,s.p-s.dec/s.N*dt);s.kick*=Math.exp(-9*dt)}/* el núcleo lo tira de vuelta (si el toque ya lo llevó al final, se arranca sin darle chance) */
+  if(s.p<=0&&s.taps&&s.kick<.002)s.taps=0;
+  if(s.p>=1){s.gone=1;s.tf=0;s.p=1;s.dur=Math.max(.1,performance.now()/1000-s.t0);mode="gone";s.pend=0;
+   const pos=v2.copy(tg.dir).multiplyScalar(s.D).add(tg.c);
+   ring(s.fx,pos,tg.rl*2,tg.rl*40,.7,CW,.95);ring(s.fx,ZERO,s.R*.3,s.R*1.9,.9,[1,.84,.3],.8);burst(s,pos,BN,s.R*3.2);vib([30,40,70])}
+  else if(s.p<=0&&s.kick<.002&&s.mod)restore(z,s,false)}
  else if(mode==="gone")s.tf+=dt;
- const key=z+"|"+mode;if(key!==s.key){s.key=key;render(z,d,mode)}
+ const key=z+"|"+mode;if(key!==s.key){s.key=key;render(z,d,mode,s)}
  if(mode==="idle"||mode==="gone"){
-  apply(z,s,dt);
-  tn.style.width=(mode==="gone"?100:s.p*100)+"%";const c=mix(C0,C1,mode==="gone"?0:s.p);tn.style.background="rgb("+Math.round(c[0]*255)+","+Math.round(c[1]*255)+","+Math.round(c[2]*255)+")";
-  const bt=s.hold?"Tirando…":"Mantené para tirar del electrón";if(bh.textContent!==bt)bh.textContent=bt}}
-const cur=()=>{const S=window.SEL;return S&&S.n===1&&S.z!=null?ST[S.z]:null};
-const stop=()=>{const s=cur();if(s)s.hold=0};
-bh.addEventListener("pointerdown",e=>{const s=cur();if(!s||!s.tg||s.gone||bh.disabled)return;s.hold=1;try{bh.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
-["pointerup","pointercancel","lostpointercapture"].forEach(t=>bh.addEventListener(t,stop));
-bh.addEventListener("keydown",e=>{if(e.key===" "||e.key==="Enter"){const s=cur();if(s&&s.tg&&!s.gone&&!bh.disabled){s.hold=1;e.preventDefault()}}});
-bh.addEventListener("keyup",e=>{if(e.key===" "||e.key==="Enter")stop()});
+  apply(z,s,dt,now/1000);
+  const pp=mode==="gone"?1:s.p;tn.style.width=(pp*100)+"%";const c=mix(C0,C1,Math.pow(pp,.8));tn.style.background="rgb("+Math.round(c[0]*255)+","+Math.round(c[1]*255)+","+Math.round(c[2]*255)+")";
+  const et="Energía aportada: <b>"+N1(pp*d.ie)+"</b> / "+N1(d.ie)+" kJ/mol";if(en.__t!==et){en.__t=et;en.innerHTML=et}
+  const bt=s.taps?"¡Seguí! · "+s.taps:"¡Tocá rápido!";if(bh.textContent!==bt)bh.textContent=bt}}
+bh.addEventListener("pointerdown",e=>{e.preventDefault();tap()});
+bh.addEventListener("keydown",e=>{if((e.key===" "||e.key==="Enter")&&!e.repeat){e.preventDefault();tap()}});
 bh.addEventListener("contextmenu",e=>e.preventDefault());
-br.addEventListener("click",()=>{const S=window.SEL,s=cur();if(s&&S)restore(S.z,s,true)});
+br.addEventListener("click",()=>{const S=window.SEL,s=S&&S.z!=null?ST[S.z]:null;if(s)restore(S.z,s,true)});
+cx.addEventListener("click",()=>F.set(null));
+F.gen.push({id:"ion",nombre:"Tirá del electrón",desc:"Energía de ionización: tocá rápido hasta arrancarle al átomo su electrón más externo.",
+ disp:(z,n)=>n!==1?{ok:false,msg:"Disponible con un solo átomo a la vista."}:SKIP.has(z)?{ok:false,msg:"Este elemento ya tiene su versión en «Elemento»."}:{ok:true},
+ alCambiar:on=>{if(!on){idleAll();bx.hidden=true}}});
+F.refrescar&&F.refrescar();
 window.__ION={ST,frame};
 requestAnimationFrame(frame);
 }catch(e){console.error("ion:",e)}
