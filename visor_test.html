@@ -263,7 +263,7 @@ window.SEL=(function(){
  const subs=[],T=AFRAME.THREE,c0=new T.Vector3(),c1=new T.Vector3(),rg=new T.Vector3(),s3=new T.Vector3();
  let user=null,eff=null,last="";
  const S={z:null,n:0,zs:[],on(f){subs.push(f)},sel(z){user=z;pasar()}};
- const ui=e=>e.target&&e.target.closest&&e.target.closest("#ui,#capb,#capp,#back,#fijar,#fhint,#info,#datb,#datp,#tut,#tutb");
+ const ui=e=>e.target&&e.target.closest&&e.target.closest("#ui,#capb,#capp,#back,#fijar,#fhint,#info,#datb,#datp,#tut,#tutb,#ionb");
  function leer(){const r=[];document.querySelectorAll("a-marker").forEach(m=>{if(m.object3D&&m.object3D.visible&&/^m\d+$/.test(m.id))r.push(+m.id.slice(1))});return r}
  function pasar(){const zs=leer(),n=zs.length;
   /* "user" es solo lo que se eligió tocando; si ese átomo sale de la vista, se pierde la elección */
@@ -678,7 +678,7 @@ const CAPAS=(function(){
 (function(){
  const TH=AFRAME.THREE,EJE=new TH.Vector3(0,0,1),EJX=new TH.Vector3(1,0,0),DIAG=new TH.Vector3(1,0,1).normalize(),K=.01,q=new TH.Quaternion(),qy=new TH.Quaternion(),qd=new TH.Quaternion(),qm=new TH.Quaternion(),qc=new TH.Quaternion(),a=new TH.Vector3(),b2=new TH.Vector3(),ce=document.querySelector("a-entity[camera]");
  const st=document.createElement("style");st.textContent="a-scene,a-scene canvas,video{touch-action:none}";document.head.appendChild(st);
- const ui=e=>e.target&&e.target.closest&&e.target.closest("#ui,#capb,#capp,#back,#fijar,#fhint,#info,#datb,#datp,#tut,#tutb");
+ const ui=e=>e.target&&e.target.closest&&e.target.closest("#ui,#capb,#capp,#back,#fijar,#fhint,#info,#datb,#datp,#tut,#tutb,#ionb");
  const marcadores=()=>[...document.querySelectorAll("a-marker")];
  const GV=.7;let ON0=0;try{ON0=localStorage.getItem("giro")==="1"?1:0}catch(e){}
  /* Cada átomo gira por su cuenta: g.on = rotación automática, g.ang = su ángulo, g.lock = posición original.
@@ -1928,4 +1928,147 @@ document.querySelectorAll("#mtq button").forEach(b=>b.onclick=()=>{if(S&&S.root)
 q$("mtr").onclick=()=>{if(S&&S.root)ir(3)};
 requestAnimationFrame(tick);
 })();
-</script></body></html>
+</script><style>#ionb{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:15;width:min(340px,94vw);box-sizing:border-box;padding:8px 10px;border-radius:16px;background:rgba(8,12,24,.8);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;font:13px system-ui,sans-serif;text-align:center;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#ionb[hidden]{display:none}
+#ionb b{display:block;font:600 20px system-ui,sans-serif}
+#ionb .bar{height:8px;border-radius:5px;background:rgba(255,255,255,.14);overflow:hidden;margin:6px 0 7px}
+#ionb .bar[hidden]{display:none}
+#ionb .bar i{display:block;height:100%;width:0;background:#3da5ff}
+#ionb .rw{display:flex;gap:8px;align-items:center;justify-content:center}
+#ionb button{padding:9px 14px;border-radius:12px;border:1.5px solid rgba(255,255,255,.25);background:rgba(8,12,24,.6);color:#fff;font:13px system-ui,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#ionb button[hidden]{display:none}
+#ionb button:disabled{opacity:.35}
+#ionb small{display:block;margin-top:6px;color:#c9d6f0;line-height:1.3}
+#ionb #ionw[hidden]{display:none}
+#ionb .sc{position:relative;height:6px;border-radius:4px;margin-top:8px;background:linear-gradient(90deg,#3da5ff,#ffd84a,#ff4d4d)}
+#ionb .sc i{position:absolute;top:-4px;width:3px;height:14px;margin-left:-1.5px;border-radius:2px;background:#fff;box-shadow:0 0 4px rgba(0,0,0,.6)}
+#ionb .lg{display:flex;justify-content:space-between;margin-top:3px;font-size:10.5px;color:#9fb0d0}</style><div id="ionb" hidden><b id="ionl"></b><div class="bar" id="ionv"><i id="iont"></i></div><div class="rw"><button id="ionh" type="button">Mantené para tirar del electrón</button><button id="ionr" type="button" hidden>Devolver el electrón</button></div><small id="iontx"></small><div id="ionw"><div class="sc"><i id="ionk"></i></div><div class="lg"><span>Más fácil de arrancar</span><span>Más difícil</span></div></div></div><script>(function(){
+/* ---------- Tirá del electrón (primera energía de ionización) ----------
+   Con UN solo átomo a la vista: se mantiene apretado el botón y el electrón más externo se estira hacia afuera con una banda elástica.
+   Cuanto mayor es la primera energía de ionización del elemento (dato de la tabla), más tiempo hay que sostener. Si se suelta antes, el electrón vuelve.
+   Si se llega hasta el final, el electrón sale disparado y el átomo queda como catión (X⁺). «Devolver el electrón» lo repone.
+   Es un módulo aparte: no toca los demás. ?ion=0 lo apaga. No actúa en Cr, As, Cd ni Pb (tienen su propio panel) ni con 2 o más átomos a la vista (ahí manda la unión).
+   Sin dato de ionización (del 105 en adelante) muestra el cartel «sin datos experimentales». Los electrones que están fundidos en una sola malla no se pueden sacar por separado. */
+if(new URLSearchParams(location.search).get("ion")==="0")return;
+try{
+const TH=AFRAME.THREE,DAT=window.__DAT||{},SKIP=new Set([24,33,48,82]);
+const ez=x=>x*x*(3-2*x),cl=(x,a,b)=>x<a?a:x>b?b:x,$=id=>document.getElementById(id);
+const bx=$("ionb"),lb=$("ionl"),tn=$("iont"),tv=$("ionv"),bh=$("ionh"),br=$("ionr"),tx=$("iontx"),tk=$("ionk"),tw=$("ionw");
+if(!bx||!bh)return;
+const IE=[];for(const z in DAT){const v=DAT[z].ie;if(v!=null)IE.push(v)}
+if(!IE.length)return;
+const IMIN=Math.min.apply(null,IE),IMAX=Math.max.apply(null,IE);
+const N=x=>x.toLocaleString("es-AR",{minimumFractionDigits:1,maximumFractionDigits:1});
+/* de los demás átomos con dato, qué parte tiene una energía MAYOR (0 a 1) */
+const PC={};for(const z in DAT){const v=DAT[z].ie;if(v==null)continue;let hi=0,n=0;for(const y in DAT){if(y===z)continue;const w=DAT[y].ie;if(w==null)continue;n++;if(w>v)hi++}PC[z]=n?hi/n:0}
+const GL=(()=>{const c=document.createElement("canvas");c.width=c.height=64;const x=c.getContext("2d"),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,"rgba(255,255,255,1)");g.addColorStop(.3,"rgba(255,255,255,.5)");g.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=g;x.fillRect(0,0,64,64);return new TH.CanvasTexture(c)})();
+const CYL=new TH.CylinderGeometry(1,1,1,10,1),UP=new TH.Vector3(0,1,0),ZERO=new TH.Vector3(),v1=new TH.Vector3(),v2=new TH.Vector3();
+const C0=[.24,.65,1],C1=[1,.2,.15],mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+const ST={};
+const mk=()=>({root:null,E:[],tg:null,p:0,gone:0,tf:0,hold:0,T:2,D:0,R:0,fx:null,mod:0,rad:null,flk:-1,flp:new TH.Vector3(),key:""});
+function parts(z){const m=$("m"+z),w=m&&m.querySelector(":scope > a-entity"),i=w&&w.querySelector("[gltf-model]"),r=i&&i.getObject3D&&i.getObject3D("mesh");return r?{m,w,inner:i,r}:null}
+function link(m,a,b,r){v2.copy(b).sub(a);const l=v2.length();m.visible=l>1e-6&&r>0;if(!m.visible)return;m.position.copy(a).addScaledVector(v2,.5);m.quaternion.setFromUnitVectors(UP,v2.divideScalar(l));m.scale.set(r,l,r)}
+/* la radioactividad mueve a los electrones de su lista: el que tiramos sale de esa lista mientras dura y vuelve después */
+function rad(z,s,out){const a=window.__RAD&&window.__RAD.AT&&window.__RAD.AT[z];if(!a||!a.E)return;
+ if(out){const i=s.tg?a.E.findIndex(e=>e.o===s.tg.o):-1;if(i>=0)s.rad=a.E.splice(i,1)[0]}
+ else if(s.rad){if(!a.E.some(e=>e.o===s.rad.o))a.E.push(s.rad);s.rad=null}}
+function mkfx(P){const g=new TH.Group();g.name="fx_ion";
+ const band=new TH.Mesh(CYL,new TH.MeshBasicMaterial({color:0x3da5ff,transparent:true,opacity:.8,depthWrite:false}));band.visible=false;band.renderOrder=19;
+ const glow=new TH.Sprite(new TH.SpriteMaterial({map:GL,color:0x3da5ff,transparent:true,blending:TH.AdditiveBlending,depthWrite:false}));glow.visible=false;glow.renderOrder=20;
+ g.add(band,glow);P.inner.object3D.add(g);return{g,band,glow}}
+/* los electrones sueltos del modelo (las mallas «Electron_n#…»); se elige el de la capa más externa */
+function setup(z,P,s){
+ const root=P.r;root.updateWorldMatrix(true,true);
+ const im=new TH.Matrix4().copy(root.matrixWorld).invert(),mm=new TH.Matrix4(),pm=new TH.Matrix4(),E=[];
+ root.traverse(o=>{
+  if(!o.isMesh||!o.geometry||!o.parent||CAPAS.categoria(o)!=="ele")return;
+  if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();const bs=o.geometry.boundingSphere;if(!bs)return;
+  mm.multiplyMatrices(im,o.matrixWorld);const s3=new TH.Vector3().setFromMatrixScale(mm),c=bs.center.clone().applyMatrix4(mm),rl=bs.radius*Math.max(s3.x,s3.y,s3.z);
+  if(!(rl>0)||rl/Math.max(c.length(),1e-9)>=.8)return;/* varios electrones en una sola malla: no se pueden mover por separado */
+  pm.copy(o.parent.matrixWorld).invert().multiply(root.matrixWorld);
+  const n=CAPAS.nivel(o);
+  E.push({o,base:o.position.clone(),sc0:o.scale.clone(),c,r:c.length(),rl,dir:c.length()>1e-9?c.clone().normalize():new TH.Vector3(0,1,0),n,nn:n==null?-1:n,m3:new TH.Matrix3().setFromMatrix4(pm),cur:c.clone()})});
+ let tg=null;for(const e of E)if(!tg||e.nn>tg.nn||(e.nn===tg.nn&&e.r>tg.r))tg=e;
+ if(s.fx&&s.fx.g.parent)s.fx.g.parent.remove(s.fx.g);
+ s.root=root;s.E=E;s.tg=tg;s.R=E.length?Math.max.apply(null,E.map(e=>e.r)):0;s.D=tg?Math.max(s.R*.75,tg.rl*6):0;
+ const ie=DAT[z]&&DAT[z].ie;s.T=ie==null?3:1.2+3.3*cl((ie-IMIN)/(IMAX-IMIN),0,1);/* segundos que hay que sostener: de ~1,2 (Cs) a ~4,5 (He) */
+ s.p=0;s.gone=0;s.tf=0;s.hold=0;s.mod=0;s.rad=null;s.flk=-1;s.key="";s.fx=mkfx(P)}
+function flash(s,pos){s.flk=0;s.flp.copy(pos)}
+function restore(z,s,fl){const e=s.tg;
+ if(e){e.o.position.copy(e.base);e.o.scale.copy(e.sc0);e.o.visible=true;try{CAPAS.aplicarModelo(s.root)}catch(_){}}
+ s.p=0;s.gone=0;s.tf=0;s.hold=0;s.mod=0;rad(z,s,0);s.key="";
+ if(s.fx){s.fx.band.visible=false;s.fx.glow.visible=false}
+ if(fl&&e)flash(s,e.c)}
+function idleAll(){for(const z in ST){const s=ST[z];if(s.mod||s.gone||s.p>0)restore(+z,s,false)}}
+function apply(z,s,dt){
+ const e=s.tg,fx=s.fx,root=s.root;
+ fx.g.position.copy(root.position);fx.g.quaternion.copy(root.quaternion);fx.g.scale.copy(root.scale);
+ let D=0,f=1;
+ if(s.gone){D=s.D+s.R*3.5*s.tf*(1+s.tf);f=1-ez(cl(s.tf/.8,0,1))}else D=ez(s.p)*s.D;
+ if(s.p>0||s.gone){
+  if(!s.mod){s.mod=1;rad(z,s,1)}
+  v1.copy(e.dir).multiplyScalar(D);e.cur.copy(e.c).add(v1);
+  v1.applyMatrix3(e.m3);e.o.position.set(e.base.x+v1.x,e.base.y+v1.y,e.base.z+v1.z);
+  e.o.scale.copy(e.sc0).multiplyScalar(Math.max(f,1e-4));
+  if(s.gone&&s.tf>=.8)e.o.visible=false;/* Capas podría volver a mostrarlo: se vuelve a apagar en cada cuadro */
+ }
+ const col=mix(C0,C1,s.gone?0:s.p),showB=!s.gone&&s.p>.01;
+ fx.band.visible=showB;
+ if(showB){link(fx.band,ZERO,e.cur,e.rl*.22*(1-.6*s.p));fx.band.material.color.setRGB(col[0],col[1],col[2]);fx.band.material.opacity=.35+.5*s.p}
+ let gl=0,gs=0,gc=col,gp=e.cur;
+ if(s.flk>=0){s.flk+=dt;const u=s.flk/.5;if(u>=1)s.flk=-1;else{gl=.95*(1-u);gs=e.rl*(7+28*u);gc=[1,.92,.55];gp=s.flp}}
+ else if(!s.gone&&s.p>.01){gl=.25+.6*s.p;gs=e.rl*(3+5*s.p)}
+ fx.glow.visible=gl>.01;
+ if(fx.glow.visible){fx.glow.position.copy(gp);fx.glow.scale.setScalar(gs);fx.glow.material.color.setRGB(gc[0],gc[1],gc[2]);fx.glow.material.opacity=gl}}
+/* textos y botones según el estado; solo se reescriben cuando cambian */
+function render(z,d,mode){
+ const sym=d.s||"",ie=d.ie;
+ lb.textContent=mode==="gone"?sym+"⁺":sym;
+ bh.hidden=mode==="gone"||mode==="nodata";br.hidden=mode!=="gone";bh.disabled=mode==="nomesh"||mode==="off";
+ tv.hidden=mode==="nodata"||mode==="nomesh"||mode==="off";tw.hidden=mode==="nodata";
+ let t="";
+ if(mode==="nodata")t="Sin datos experimentales de ionización para este elemento.";
+ else{
+  const pc=Math.round((PC[z]||0)*100),dato="1.ª energía de ionización: <b style=\"display:inline;font:600 13px system-ui,sans-serif\">"+N(ie)+" kJ/mol</b><br>"+(pc>=50?"Cuesta menos que en el "+pc+" % de los átomos.":"Cuesta más que en el "+(100-pc)+" % de los átomos.");
+  if(mode==="nomesh")t="Este modelo no permite sacar un electrón por separado.<br>"+dato;
+  else if(mode==="off")t="Activá «Electrones» en Capas para ver cómo se arranca.<br>"+dato;
+  else if(mode==="gone")t="Quedó el catión "+sym+"⁺: perdió su electrón más externo.<br>"+dato;
+  else t="Mantené apretado y tirá del electrón más externo: cuanto mayor la energía de ionización, más cuesta.<br>"+dato;
+  tk.style.left=(100*cl((ie-IMIN)/(IMAX-IMIN),0,1))+"%"}
+ tx.innerHTML=t}
+let last=0;
+function frame(now){requestAnimationFrame(frame);
+ const dt=Math.min(.1,(now-last)/1000||0);last=now;
+ const S=window.SEL;if(!S)return;
+ if(S.n>=2){idleAll();bx.hidden=true;return}
+ const z=S.z;if(z==null||S.n<1||SKIP.has(z)){bx.hidden=true;return}
+ const P=parts(z),vis=!!(P&&P.m.object3D.visible);bx.hidden=!vis;if(!vis)return;
+ const d=DAT[z]||{},s=ST[z]||(ST[z]=mk());
+ if(s.root!==P.r)setup(z,P,s);
+ const st=CAPAS.estado(z),tg=s.tg,shown=!!(tg&&st&&st.est.ele&&(tg.n==null||st.niv[tg.n]));
+ if(!shown&&tg&&(s.mod||s.gone||s.p>0))restore(z,s,false);
+ let mode=d.ie==null?"nodata":!tg?"nomesh":!shown?"off":s.gone?"gone":"idle";
+ if(mode==="idle"){
+  if(s.hold)s.p=Math.min(1,s.p+dt/s.T);else s.p=Math.max(0,s.p-dt*2.2);
+  if(s.p>=1){s.gone=1;s.tf=0;s.hold=0;s.p=1;mode="gone";flash(s,v2.copy(tg.dir).multiplyScalar(s.D).add(tg.c))}
+  else if(s.p<=0&&s.mod)restore(z,s,false)}
+ else if(mode==="gone")s.tf+=dt;
+ const key=z+"|"+mode;if(key!==s.key){s.key=key;render(z,d,mode)}
+ if(mode==="idle"||mode==="gone"){
+  apply(z,s,dt);
+  tn.style.width=(mode==="gone"?100:s.p*100)+"%";const c=mix(C0,C1,mode==="gone"?0:s.p);tn.style.background="rgb("+Math.round(c[0]*255)+","+Math.round(c[1]*255)+","+Math.round(c[2]*255)+")";
+  bh.textContent=s.hold?"Tirando…":"Mantené para tirar del electrón"}}
+const cur=()=>{const S=window.SEL;return S&&S.n===1&&S.z!=null?ST[S.z]:null};
+const stop=()=>{const s=cur();if(s)s.hold=0};
+bh.addEventListener("pointerdown",e=>{const s=cur();if(!s||!s.tg||s.gone||bh.disabled)return;s.hold=1;try{bh.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
+["pointerup","pointercancel","lostpointercapture"].forEach(t=>bh.addEventListener(t,stop));
+bh.addEventListener("keydown",e=>{if(e.key===" "||e.key==="Enter"){const s=cur();if(s&&s.tg&&!s.gone&&!bh.disabled){s.hold=1;e.preventDefault()}}});
+bh.addEventListener("keyup",e=>{if(e.key===" "||e.key==="Enter")stop()});
+bh.addEventListener("contextmenu",e=>e.preventDefault());
+br.addEventListener("click",()=>{const S=window.SEL,s=cur();if(s&&S)restore(S.z,s,true)});
+window.__ION={ST,frame};
+requestAnimationFrame(frame);
+}catch(e){console.error("ion:",e)}
+})();
+</script>
+</body></html>
