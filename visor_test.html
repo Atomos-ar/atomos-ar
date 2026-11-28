@@ -2041,7 +2041,8 @@ rGen();rEl();
    En escena (estética de los puentes de luz de Portal): el núcleo envuelto en una burbuja de campo de fuerza dorada (borde fino, malla hexagonal), un haz dorado en forma de
    puente entre el núcleo y el electrón, con una copa en cada extremo (ancha en las puntas, angosta en el medio) que envuelve al núcleo y al electrón como una burbuja y se cierra un poco pasando su centro; representa la fuerza que lo sostiene
    (tenue en reposo, más intensa al estirarlo) y, con cada toque, otro puente igual en sentido contrario (la fuerza de quien tira). Al arrancarlo: destello, onda de choque, chispas luminosas, estela y un «+» sobre el átomo (catión).
-   La primera vez (por carga de la página) salta un cartel en el centro, como los del tutorial, con los datos; desde ahí queda el botón ⓘ al lado para ver o esconder el panel.
+   La primera vez (por carga de la página) salta un cartel en el centro, como los del tutorial, con los datos; al cerrarlo aparece el botón ⓘ al lado para ver o esconder el panel.
+   «Devolver el electrón» ocupa el lugar del botón de tocar y queda bloqueado un rato (y mientras esté el cartel), para que los últimos toques de la ráfaga no lo aprieten sin querer.
    Todo lo luminoso usa una mezcla aditiva que NO toca la transparencia del lienzo (si no, lo "apagado" oscurece la cámara y se ven manchas negras).
    Módulo aparte: ?ion=0 lo apaga. Cr, As, Cd y Pb tienen su propia versión (en «Elemento»); con 2 o más átomos a la vista no actúa (ahí manda la unión).
    Sin dato de ionización (del 105 en adelante): cartel «sin datos experimentales». Un electrón fundido en una sola malla no se puede sacar por separado. */
@@ -2096,7 +2097,7 @@ function mkfx(P){const g=new TH.Group();g.name="fx_ion";
  const spr=(map,col)=>{const sp=new TH.Sprite(new TH.SpriteMaterial(Object.assign({map,color:col,transparent:true,depthWrite:false},ADD)));sp.visible=false;sp.renderOrder=20;g.add(sp);return sp};
  const mesh=(geo,mat,ro)=>{const m=new TH.Mesh(geo,mat);m.visible=false;m.renderOrder=ro;m.frustumCulled=false;g.add(m);return m};
  const badge=new TH.Sprite(new TH.SpriteMaterial({map:BG,transparent:true,depthTest:false}));badge.visible=false;badge.renderOrder=22;g.add(badge);
- return P.inner.object3D.add(g),{g,beam:mesh(CYLG,shMat(GOLD,1,FSB,VSB),18),pull:mesh(CYLG,shMat(C0,-1,FSB,VSB),18),bubble:mesh(SPH,shMat(GOLD,1,FSS),17),
+ return P.inner.object3D.add(g),{g,beam:mesh(CYLG,shMat(GOLD,1,FSB,VSB),18),pull:mesh(CYLG,shMat(C0,-1,FSB,VSB),18),bubble:mesh(SPH,shMat(GOLD,1,FSS),17),ebub:mesh(SPH,shMat(GOLD,1,FSS),17),
   aura:spr(GL,0xffc733),glow:spr(GL,0x3da5ff),nuc:spr(GL,0xffc733),badge,rings:[0,1,2,3].map(()=>({s:spr(RG,0xffffff),t:-1,dur:.5,a:0,b:1,pos:new TH.Vector3(),col:C0,op:1})),
   sp:Array.from({length:SN},()=>({s:spr(GL,0xffd070),p:new TH.Vector3(),v:new TH.Vector3(),l:0,d:1})),tr:Array.from({length:TL},()=>spr(GL,0xffe9a0))}}
 function ring(fx,pos,a,b,dur,col,op){const r=fx.rings.find(q=>q.t<0)||fx.rings[0];r.t=0;r.dur=dur;r.a=a;r.b=b;r.pos.copy(pos);r.col=col;r.op=op}
@@ -2121,15 +2122,15 @@ function setup(z,P,s){
  s.N=NTAP(z);s.dec=DEC(z);
  s.p=0;s.kick=0;s.pulse=0;s.fp=0;s.taps=0;s.gone=0;s.tf=0;s.mod=0;s.lit=0;s.rad=null;s.key="";s.hist.length=0;s.pend=0;s.fx=mkfx(P)}
 function clearFx(s){const fx=s.fx;if(!fx)return;
- [fx.beam,fx.pull,fx.bubble,fx.aura,fx.glow,fx.nuc,fx.badge].forEach(o=>o.visible=false);fx.rings.forEach(r=>{r.t=-1;r.s.visible=false});
+ [fx.beam,fx.pull,fx.bubble,fx.ebub,fx.aura,fx.glow,fx.nuc,fx.badge].forEach(o=>o.visible=false);fx.rings.forEach(r=>{r.t=-1;r.s.visible=false});
  fx.sp.forEach(q=>{q.l=0;q.s.visible=false});fx.tr.forEach(o=>o.visible=false);s.hist.length=0}
 function restore(z,s,fl){const e=s.tg;
  if(e){e.o.position.copy(e.base);e.o.scale.copy(e.sc0);e.o.visible=true;e.cur.copy(e.c);try{CAPAS.aplicarModelo(s.root)}catch(_){}}
- const estaba=s.gone;s.p=0;s.kick=0;s.pulse=0;s.fp=0;s.taps=0;s.gone=0;s.tf=0;s.mod=0;rad(z,s,0);s.key="";clearFx(s);
+ const estaba=s.gone;s.p=0;s.kick=0;s.pulse=0;s.fp=0;s.taps=0;s.gone=0;s.tf=0;s.mod=0;rad(z,s,0);s.key="";s.pendOpen=0;clearFx(s);
  if(fl&&e&&s.fx){ring(s.fx,ZERO,s.R*1.5,s.R*.15,.55,CW,.8);ring(s.fx,e.c,e.rl*20,e.rl*2,.5,C0,.9);vib(estaba?[10,30,10]:10)}}
 /* el cartel central: la caja con los datos (#ionbody) viaja entre el cartel y el panel de abajo */
 function abrirCartel(z,s){cartel=z;gb.appendChild(body);og.hidden=false;s.key=""}
-function cerrarCartel(){if(cartel==null)return;const s=ST[cartel];og.hidden=true;pn.appendChild(body);cartel=null;if(s){s.open=0;s.key=""}}
+function cerrarCartel(){if(cartel==null)return;const s=ST[cartel];og.hidden=true;pn.appendChild(body);cartel=null;if(s){s.open=0;s.seen=1;s.key=""}}
 /* se apaga todo lo de la escena (al desactivar la función, con 2 átomos, etc.) */
 function apagar(){cerrarCartel();for(const z in ST){const s=ST[z];if(s.mod||s.gone||s.p>0||s.kick>0)restore(+z,s,false);if(s.lit){clearFx(s);s.lit=0}}}
 function burst(s,pos,n,sp){const fx=s.fx;for(let k=0;k<n;k++){const q=fx.sp[s.si=(s.si+1)%SN];
@@ -2164,17 +2165,20 @@ function apply(z,s,dt,t){
  const bu=fx.bubble.material.uniforms;fx.bubble.visible=true;fx.bubble.position.copy(ZERO);fx.bubble.scale.setScalar(rn*1.55*(1+.03*br2+.08*s.pulse));
  bu.uO.value=(s.gone?.7:.8+.2*s.p)*(.85+.15*br2)+.5*s.pulse;bu.uT.value=(bu.uT.value+dt*.12)%1;bu.uC.value.setRGB.apply(bu.uC.value,mix(GOLD,[1,.45,.12],s.gone?0:s.p));
  fx.aura.visible=true;fx.aura.position.copy(ZERO);fx.aura.scale.setScalar(rn*(5+1.2*s.p+1.6*s.pulse));setC(fx.aura,GOLD,(s.gone?.28:.26+.2*s.p+.2*s.pulse)*(.85+.15*br2));
+ /* el electrón también queda envuelto en su burbuja de campo de fuerza (misma estética que la del núcleo); se achica y se apaga junto con él cuando sale disparado */
+ const eu=fx.ebub.material.uniforms,Rbe=e.rl*2*(1+.2*s.p);fx.ebub.visible=f>.03;
+ if(fx.ebub.visible){fx.ebub.position.copy(e.cur);fx.ebub.scale.setScalar(Rbe*(.85+.15*f)*(1+.03*br2+.5*s.kick));eu.uO.value=((.8+.2*s.p)*(.85+.15*br2)+.5*s.kick)*f;eu.uT.value=(eu.uT.value+dt*.12)%1;eu.uC.value.setRGB.apply(eu.uC.value,mix(GOLD,[1,.45,.12],s.gone?0:s.p))}
  /* la fuerza del núcleo: haz dorado con boca de trompeta hasta el electrón (tenue en reposo, más intenso cuanto más se lo estira); la luz corre hacia el núcleo */
  const bo=s.gone?Math.max(0,.9-s.tf*2.5):.3+.7*Math.pow(s.p,.7),b=fx.beam.material.uniforms;
  fx.beam.visible=bo>.02;
- if(fx.beam.visible){const L=e.cur.length(),R0=rn*1.55*1.12*(1+.12*s.p),R1=e.rl*1.9*(1+.3*s.p),Rn=Math.max(.3*R1,.06*R0),E0=.35*R0,E1=.35*R1;
+ if(fx.beam.visible){const L=e.cur.length(),R0=rn*1.55*1.12*(1+.12*s.p),R1=e.rl*2*(1+.2*s.p)*1.12,Rn=Math.max(.3*R1,.06*R0),E0=.35*R0,E1=.35*R1;
   if(L>1e-6)v4.copy(e.cur).divideScalar(L);else v4.copy(e.dir);
   v5.copy(v4).multiplyScalar(-E0);v6.copy(e.cur).addScaledVector(v4,E1);link(fx.beam,v5,v6,1);/* la malla cubre un poco más allá de cada centro, para que las copas se cierren alrededor de las esferas */
   b.uO.value=bo;b.uL.value=L;b.uR0.value=R0;b.uR1.value=R1;b.uRn.value=Rn;b.uF0.value=Math.min(1.5*R0,.42*L);b.uF1.value=Math.min(1.5*R1,.42*L);b.uE0.value=E0;b.uE1.value=E1;b.uA.value=(L+E0+E1)/(6.2832*(R0+R1)*.5);b.uT.value=(b.uT.value+dt*(.5+1.5*nrm(z))*(.6+.8*s.p))%1}
  /* la fuerza de quien tira: con cada toque, un haz en sentido contrario (hacia afuera), del color de la tensión */
  const fp=s.gone?0:s.fp,pu=fx.pull.material.uniforms;
  fx.pull.visible=fp>.03;
- if(fx.pull.visible){const Lp=s.R*.55*(.6+.4*fp)+e.rl*4,R0=e.rl*2.1*(1+.4*fp),R1=R0*1.2,Rn=.3*R0,E0=.35*R0,E1=.35*R1;
+ if(fx.pull.visible){const Lp=s.R*.55*(.6+.4*fp)+e.rl*4,R0=e.rl*2*(1+.2*s.p)*1.2*(1+.25*fp),R1=R0*1.2,Rn=.3*R0,E0=.35*R0,E1=.35*R1;
   v5.copy(e.cur).addScaledVector(e.dir,-E0);v6.copy(e.cur).addScaledVector(e.dir,Lp+E1);link(fx.pull,v5,v6,1);
   pu.uL.value=Lp;pu.uR0.value=R0;pu.uR1.value=R1;pu.uRn.value=Rn;pu.uF0.value=Math.min(1.5*R0,.42*Lp);pu.uF1.value=Math.min(1.5*R1,.42*Lp);pu.uE0.value=E0;pu.uE1.value=E1;pu.uC.value.setRGB(col[0],col[1],col[2]);pu.uO.value=fp*(.55+.45*s.p);pu.uA.value=(Lp+E0+E1)/(6.2832*(R0+R1)*.5);pu.uT.value=(pu.uT.value+dt*3)%1}
  /* anillo que sale del núcleo con cada toque */
@@ -2198,12 +2202,14 @@ function apply(z,s,dt,t){
  /* «+» del catión: aparece con un rebote */
  fx.badge.visible=!!s.gone&&s.tf>.05;
  if(fx.badge.visible){const u=cl((s.tf-.05)/.4,0,1),bb=1+2.2*Math.pow(u-1,3)+1.2*Math.pow(u-1,2);fx.badge.position.set(0,s.R*1.3+e.rl*2,0);fx.badge.scale.setScalar(s.R*.34*Math.max(bb,0)+1e-4)}}
+/* «Devolver el electrón» bloqueado: un ratito tras el arranque y mientras esté el cartel central */
+const bloq=(s,z)=>s.tf<.8||cartel===z||!!s.pendOpen;
 /* textos y botones según el estado; solo se reescriben cuando cambian */
 function render(z,d,mode,s){
  const sym=d.s||"",ie=d.ie,aviso=mode==="nodata"||mode==="nomesh"||mode==="off";
  if(aviso&&cartel!=null)cerrarCartel();
  lb.textContent=mode==="gone"?sym+"⁺":sym;
- rw.hidden=mode==="nodata";bh.hidden=mode==="gone";br.hidden=mode!=="gone";bh.disabled=mode==="nomesh"||mode==="off";
+ rw.hidden=mode==="nodata";bh.hidden=mode==="gone";br.hidden=mode!=="gone";br.disabled=mode==="gone"&&bloq(s,z);bh.disabled=mode==="nomesh"||mode==="off";
  bd.hidden=!s.seen||aviso;const abierto=cartel===z||!!s.open;bd.classList.toggle("on",abierto);bd.setAttribute("aria-expanded",abierto?"true":"false");
  const pv=aviso||(!!(s.seen&&s.open)&&cartel!==z);pn.hidden=!pv;
  tv.hidden=aviso;en.hidden=aviso;tw.hidden=mode==="nodata";
@@ -2233,11 +2239,13 @@ function frame(now){requestAnimationFrame(frame);
   if(s.p<1){s.p=Math.max(0,s.p-s.dec/s.N*dt);s.kick*=Math.exp(-9*dt)}/* el núcleo lo tira de vuelta (si el toque ya lo llevó al final, se arranca sin darle chance) */
   if(s.p<=0&&s.taps&&s.kick<.002)s.taps=0;
   if(s.p>=1){s.gone=1;s.tf=0;s.p=1;s.dur=Math.max(.1,performance.now()/1000-s.t0);mode="gone";s.pend=0;s.last={taps:s.taps,dur:s.dur};
-   if(!s.seen)s.seen=1;if(!G.visto)s.pendOpen=1;/* la primera vez (por carga de la página) salta el cartel central, un instante después para no tapar el efecto */
+   if(G.visto)s.seen=1;else s.pendOpen=1;/* la primera vez (por carga de la página) salta el cartel central y recién al cerrarlo aparece el botón ⓘ */
    const pos=v2.copy(tg.dir).multiplyScalar(s.D).add(tg.c);
    ring(s.fx,pos,tg.rl*2,tg.rl*40,.7,CW,.95);ring(s.fx,ZERO,s.R*.3,s.R*1.9,.9,[1,.84,.3],.8);burst(s,pos,SN,s.R*3.2);vib([30,40,70])}
   else if(s.p<=0&&s.kick<.002&&s.mod)restore(z,s,false)}
- else if(mode==="gone"){s.tf+=dt;if(s.pendOpen&&s.tf>=.9){s.pendOpen=0;if(!G.visto){G.visto=1;abrirCartel(z,s)}}}
+ else if(mode==="gone"){s.tf+=dt;if(s.pendOpen&&s.tf>=.7){s.pendOpen=0;if(!G.visto){G.visto=1;abrirCartel(z,s)}}
+  /* «Devolver» ocupa el lugar del botón de tocar: se bloquea un rato (y mientras esté el cartel) para que los últimos toques de la ráfaga no lo aprieten sin querer */
+  const bq=bloq(s,z);if(br.disabled!==bq)br.disabled=bq}
  const key=z+"|"+mode+"|"+s.seen+"|"+s.open+"|"+(cartel===z);if(key!==s.key){s.key=key;render(z,d,mode,s)}
  if(mode==="idle"||mode==="gone"){
   apply(z,s,dt,now/1000);
@@ -2250,7 +2258,7 @@ function frame(now){requestAnimationFrame(frame);
 bh.addEventListener("pointerdown",e=>{e.preventDefault();tap()});
 bh.addEventListener("keydown",e=>{if((e.key===" "||e.key==="Enter")&&!e.repeat){e.preventDefault();tap()}});
 bh.addEventListener("contextmenu",e=>e.preventDefault());
-br.addEventListener("click",()=>{const S=window.SEL,s=S&&S.z!=null?ST[S.z]:null;if(s)restore(S.z,s,true)});
+br.addEventListener("click",()=>{if(br.disabled)return;const S=window.SEL,s=S&&S.z!=null?ST[S.z]:null;if(s)restore(S.z,s,true)});
 bd.addEventListener("click",()=>{const S=window.SEL,s=S&&S.z!=null?ST[S.z]:null;if(!s)return;if(cartel!=null){cerrarCartel();return}s.open=s.open?0:1;s.key=""});
 go.addEventListener("click",cerrarCartel);
 F.gen.push({id:"ion",nombre:"Tirá del electrón",desc:"Energía de ionización: tocá rápido hasta arrancarle al átomo su electrón más externo.",
