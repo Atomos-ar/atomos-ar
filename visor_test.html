@@ -2038,9 +2038,9 @@ rGen();rEl();
    pero el núcleo lo retiene y, si se frena, vuelve. Cuanto mayor es la primera energía de ionización del elemento (dato de la tabla), más toques hacen falta
    y más fuerte tira el núcleo hacia atrás: Cs ≈ 5 toques y ritmo tranquilo; He ≈ 30 toques y un ritmo de unos 4 por segundo para ganarle a la atracción.
    Si se frena o se tarda demasiado, el botón se pone rojo y dice «¡MÁS RÁPIDO!».
-   En escena (estética de los puentes de luz de Portal): el núcleo envuelto en una burbuja de campo de fuerza dorada (borde fino, malla hexagonal), un haz dorado que nace del
-   núcleo con boca de trompeta y llega al electrón (la fuerza que lo sostiene: tenue en reposo, más intensa al estirarlo) y, con cada toque, otro haz en sentido contrario
-   (la fuerza de quien tira). Al arrancarlo: destello, onda de choque, chispas luminosas, estela y un «+» sobre el átomo (catión).
+   En escena (estética de los puentes de luz de Portal): el núcleo envuelto en una burbuja de campo de fuerza dorada (borde fino, malla hexagonal), un haz dorado en forma de
+   puente entre el núcleo y el electrón, con una boca de trompeta en cada extremo (ancho en las puntas, angosto en el medio) que representa la fuerza que lo sostiene (tenue en reposo, más intensa
+   al estirarlo) y, con cada toque, otro puente igual en sentido contrario (la fuerza de quien tira). Al arrancarlo: destello, onda de choque, chispas luminosas, estela y un «+» sobre el átomo (catión).
    La primera vez (por carga de la página) salta un cartel en el centro, como los del tutorial, con los datos; desde ahí queda el botón ⓘ al lado para ver o esconder el panel.
    Todo lo luminoso usa una mezcla aditiva que NO toca la transparencia del lienzo (si no, lo "apagado" oscurece la cámara y se ven manchas negras).
    Módulo aparte: ?ion=0 lo apaga. Cr, As, Cd y Pb tienen su propia versión (en «Elemento»); con 2 o más átomos a la vista no actúa (ahí manda la unión).
@@ -2070,21 +2070,19 @@ const BG=tex(x=>{const g=x.createRadialGradient(32,32,4,32,32,31);g.addColorStop
  x.strokeStyle="#fff";x.lineWidth=7;x.lineCap="round";x.beginPath();x.moveTo(32,16);x.lineTo(32,48);x.moveTo(16,32);x.lineTo(48,32);x.stroke()});
 /* haces: un tubo con boca de trompeta (nace fino y se abre en cono, sigue como banda y se cierra un poco al final) y un shader tipo puente de luz de Portal:
    rieles brillantes en los bordes, malla hexagonal y pulsos de luz que corren por dentro (uD = +1 hacia el origen, −1 hacia afuera) */
-const trumpet=()=>{const pts=[],n=48;for(let i=0;i<=n;i++){const y=i/n;let r;
-  if(y<.34)r=.14+.86*ez(y/.34);else if(y<.8)r=1;else r=1-.45*ez((y-.8)/.2);
-  pts.push(new TH.Vector2(r,y))}return new TH.LatheGeometry(pts,36)};
-const TRUMP=trumpet(),SPH=new TH.SphereGeometry(1,40,28),UP=new TH.Vector3(0,1,0),ZERO=new TH.Vector3(),v1=new TH.Vector3(),v2=new TH.Vector3(),v3=new TH.Vector3();
+const CYLG=new TH.CylinderGeometry(1,1,1,36,48,true),SPH=new TH.SphereGeometry(1,40,28),UP=new TH.Vector3(0,1,0),ZERO=new TH.Vector3(),v1=new TH.Vector3(),v2=new TH.Vector3(),v3=new TH.Vector3();
+const VSB="uniform float uR0;uniform float uR1;uniform float uRn;varying vec2 vUv;varying vec3 vN;varying vec3 vV;void main(){float y=position.y+0.5;float ta=max(0.0,1.0-y/0.3);float tb=max(0.0,1.0-(1.0-y)/0.3);float fa=pow(ta,2.6);float fb=pow(tb,2.6);float r=uRn+(uR0-uRn)*fa+(uR1-uRn)*fb;float da=ta>0.0?-2.6*pow(ta,1.6)/0.3:0.0;float db=tb>0.0?2.6*pow(tb,1.6)/0.3:0.0;float dr=(uR0-uRn)*da+(uR1-uRn)*db;vec2 d=position.xz;vec3 p=vec3(d.x*r,position.y,d.y*r);vUv=uv;vN=normalize(normalMatrix*vec3(d.x,-dr,d.y));vec4 mv=modelViewMatrix*vec4(p,1.0);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}";
 const VS="varying vec2 vUv;varying vec3 vN;varying vec3 vV;void main(){vUv=uv;vN=normalize(normalMatrix*normal);vec4 mv=modelViewMatrix*vec4(position,1.0);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}";
 const HEX="float hx(vec2 p){p=abs(p);return max(dot(p,vec2(0.5,0.8660254)),p.x);}float hexl(vec2 q){vec2 r=vec2(1.0,1.7320508);vec2 h=r*0.5;vec2 a=mod(q,r)-h;vec2 b=mod(q-h,r)-h;vec2 g=dot(a,a)<dot(b,b)?a:b;return 1.0-smoothstep(0.0,0.07,0.5-hx(g));}";
 const FSB="uniform vec3 uC;uniform float uO;uniform float uT;uniform float uD;uniform float uA;varying vec2 vUv;varying vec3 vN;varying vec3 vV;"+HEX+
- "void main(){float f=abs(dot(normalize(vN),normalize(vV)));float rim=pow(1.0-f,2.5);float cell=hexl(vec2(vUv.x*8.0,vUv.y*8.0*uA+uD*uT*3.4641016));"+
- "float pulse=pow(max(0.0,sin((vUv.y*2.0+uD*uT)*6.2832)),6.0);float st=smoothstep(0.0,0.08,vUv.y);float en=1.0-0.35*vUv.y;"+
- "float a=(0.10*f+0.5*cell*(0.4+0.6*f)+0.6*pulse*f+0.9*rim)*st*en*uO;gl_FragColor=vec4(mix(uC,vec3(1.0),0.35*rim+0.25*pulse),clamp(a,0.0,1.0));}",
+ "void main(){float f=abs(dot(normalize(vN),normalize(vV)));float rim=pow(1.0-f,2.5);float dE=min(vUv.y,1.0-vUv.y);float lip=1.0-smoothstep(0.0,0.035,dE);float cell=hexl(vec2(vUv.x*8.0,vUv.y*8.0*uA+uD*uT*3.4641016));"+
+ "float pulse=pow(max(0.0,sin((vUv.y*2.0+uD*uT)*6.2832)),6.0);"+
+ "float a=(0.10*f+0.5*cell*(0.4+0.6*f)+0.6*pulse*f+0.9*rim+0.8*lip)*uO;gl_FragColor=vec4(mix(uC,vec3(1.0),0.35*rim+0.25*pulse+0.3*lip),clamp(a,0.0,1.0));}",
  FSS="uniform vec3 uC;uniform float uO;uniform float uT;varying vec2 vUv;varying vec3 vN;varying vec3 vV;"+HEX+
  "void main(){float f=abs(dot(normalize(vN),normalize(vV)));float rim=pow(1.0-f,3.0);float cell=hexl(vec2(vUv.x*16.0,vUv.y*8.0+uT*1.7320508));"+
  "float a=(0.65*rim+0.2*cell*(1.0-0.6*f)+0.05)*uO;gl_FragColor=vec4(mix(uC,vec3(1.0),0.4*rim),clamp(a,0.0,1.0));}";
 const C0=[.24,.65,1],C1=[1,.2,.15],CW=[1,.93,.6],GOLD=[1,.78,.2],mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
-const shMat=(c,d,fs)=>new TH.ShaderMaterial(Object.assign({uniforms:{uC:{value:new TH.Color(c[0],c[1],c[2])},uO:{value:0},uT:{value:0},uD:{value:d},uA:{value:1}},vertexShader:VS,fragmentShader:fs,transparent:true,depthWrite:false,side:TH.DoubleSide},ADD));
+const shMat=(c,d,fs,vs)=>new TH.ShaderMaterial(Object.assign({uniforms:{uC:{value:new TH.Color(c[0],c[1],c[2])},uO:{value:0},uT:{value:0},uD:{value:d},uA:{value:1},uR0:{value:1},uR1:{value:1},uRn:{value:.2}},vertexShader:vs||VS,fragmentShader:fs,transparent:true,depthWrite:false,side:TH.DoubleSide},ADD));
 const setC=(sp,c,o)=>{sp.material.color.setRGB(c[0],c[1],c[2]);sp.material.opacity=Math.min(1,Math.max(0,o))};
 const ST={},SN=26,TL=12,G={visto:0};let cartel=null;/* chispas · puntos de la estela · «ya se mostró el cartel central» */
 const mk=()=>({root:null,E:[],tg:null,p:0,kick:0,pulse:0,fp:0,taps:0,t0:0,lt:0,dur:0,gone:0,tf:0,N:8,dec:1,D:0,R:0,rn:0,fx:null,mod:0,lit:0,rad:null,key:"",ph:[R()*6.28,R()*6.28],si:0,hist:[],pend:0,seen:0,open:0,pendOpen:0,last:null});
@@ -2098,7 +2096,7 @@ function mkfx(P){const g=new TH.Group();g.name="fx_ion";
  const spr=(map,col)=>{const sp=new TH.Sprite(new TH.SpriteMaterial(Object.assign({map,color:col,transparent:true,depthWrite:false},ADD)));sp.visible=false;sp.renderOrder=20;g.add(sp);return sp};
  const mesh=(geo,mat,ro)=>{const m=new TH.Mesh(geo,mat);m.visible=false;m.renderOrder=ro;m.frustumCulled=false;g.add(m);return m};
  const badge=new TH.Sprite(new TH.SpriteMaterial({map:BG,transparent:true,depthTest:false}));badge.visible=false;badge.renderOrder=22;g.add(badge);
- return P.inner.object3D.add(g),{g,beam:mesh(TRUMP,shMat(GOLD,1,FSB),18),pull:mesh(TRUMP,shMat(C0,-1,FSB),18),bubble:mesh(SPH,shMat(GOLD,1,FSS),17),
+ return P.inner.object3D.add(g),{g,beam:mesh(CYLG,shMat(GOLD,1,FSB,VSB),18),pull:mesh(CYLG,shMat(C0,-1,FSB,VSB),18),bubble:mesh(SPH,shMat(GOLD,1,FSS),17),
   aura:spr(GL,0xffc733),glow:spr(GL,0x3da5ff),nuc:spr(GL,0xffc733),badge,rings:[0,1,2,3].map(()=>({s:spr(RG,0xffffff),t:-1,dur:.5,a:0,b:1,pos:new TH.Vector3(),col:C0,op:1})),
   sp:Array.from({length:SN},()=>({s:spr(GL,0xffd070),p:new TH.Vector3(),v:new TH.Vector3(),l:0,d:1})),tr:Array.from({length:TL},()=>spr(GL,0xffe9a0))}}
 function ring(fx,pos,a,b,dur,col,op){const r=fx.rings.find(q=>q.t<0)||fx.rings[0];r.t=0;r.dur=dur;r.a=a;r.b=b;r.pos.copy(pos);r.col=col;r.op=op}
@@ -2169,11 +2167,11 @@ function apply(z,s,dt,t){
  /* la fuerza del núcleo: haz dorado con boca de trompeta hasta el electrón (tenue en reposo, más intenso cuanto más se lo estira); la luz corre hacia el núcleo */
  const bo=s.gone?Math.max(0,.9-s.tf*2.5):.3+.7*Math.pow(s.p,.7),b=fx.beam.material.uniforms;
  fx.beam.visible=bo>.02;
- if(fx.beam.visible){const w=Math.max(rn*1.15,e.rl*1.8)*(1+.6*s.p),l=link(fx.beam,ZERO,e.cur,w);b.uO.value=bo;b.uA.value=l/(6.2832*w);b.uT.value=(b.uT.value+dt*(.5+1.5*nrm(z))*(.6+.8*s.p))%1}
+ if(fx.beam.visible){const R0=rn*1.45*(1+.3*s.p),R1=Math.max(e.rl*3.4,rn*.45)*(1+.5*s.p),Rn=Math.max(.2*Math.min(R0,R1),e.rl*.5),l=link(fx.beam,ZERO,e.cur,1);b.uO.value=bo;b.uR0.value=R0;b.uR1.value=R1;b.uRn.value=Rn;b.uA.value=l/(6.2832*(R0+R1)*.5);b.uT.value=(b.uT.value+dt*(.5+1.5*nrm(z))*(.6+.8*s.p))%1}
  /* la fuerza de quien tira: con cada toque, un haz en sentido contrario (hacia afuera), del color de la tensión */
  const fp=s.gone?0:s.fp,pu=fx.pull.material.uniforms;
  fx.pull.visible=fp>.03;
- if(fx.pull.visible){v3.copy(e.cur).addScaledVector(e.dir,s.R*.55*(.6+.4*fp)+e.rl*4);const w=e.rl*(2.2+1.8*fp),l=link(fx.pull,e.cur,v3,w);pu.uC.value.setRGB(col[0],col[1],col[2]);pu.uO.value=fp*(.55+.45*s.p);pu.uA.value=l/(6.2832*w);pu.uT.value=(pu.uT.value+dt*3)%1}
+ if(fx.pull.visible){v3.copy(e.cur).addScaledVector(e.dir,s.R*.55*(.6+.4*fp)+e.rl*4);const R0=e.rl*3.4*(1+.5*fp),R1=R0*1.25,l=link(fx.pull,e.cur,v3,1);pu.uR0.value=R0;pu.uR1.value=R1;pu.uRn.value=Math.max(.2*R0,e.rl*.5);pu.uC.value.setRGB(col[0],col[1],col[2]);pu.uO.value=fp*(.55+.45*s.p);pu.uA.value=l/(6.2832*(R0+R1)*.5);pu.uT.value=(pu.uT.value+dt*3)%1}
  /* anillo que sale del núcleo con cada toque */
  if(s.pend&1){s.pend&=~1;ring(fx,ZERO,s.R*.25,s.R*(.9+.25*s.p),.45,col,.5+.3*s.p)}
  /* resplandor del electrón y pulso del núcleo */
@@ -2254,7 +2252,8 @@ F.gen.push({id:"ion",nombre:"Tirá del electrón",desc:"Energía de ionización:
  disp:(z,n)=>n!==1?{ok:false,msg:"Disponible con un solo átomo a la vista."}:SKIP.has(z)?{ok:false,msg:"Este elemento ya tiene su versión en «Elemento»."}:{ok:true},
  alCambiar:on=>{if(!on){apagar();bx.hidden=true}}});
 F.refrescar&&F.refrescar();
-window.__ION={ST,frame,G};
+const perfil=(y,R0,R1,Rn)=>{const fl=.3,ta=Math.max(0,1-y/fl),tb=Math.max(0,1-(1-y)/fl);return Rn+(R0-Rn)*Math.pow(ta,2.6)+(R1-Rn)*Math.pow(tb,2.6)};/* espejo en JS del vertex shader del haz (solo para probar la forma) */
+window.__ION={ST,frame,G,perfil};
 requestAnimationFrame(frame);
 }catch(e){console.error("ion:",e)}
 })();
