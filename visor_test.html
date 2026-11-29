@@ -2040,7 +2040,7 @@ rGen();rEl();
    Si se frena o se tarda demasiado, el botón se pone rojo y dice «¡MÁS RÁPIDO!».
    En escena (estética de los puentes de luz de Portal): el núcleo y el electrón envueltos cada uno en una burbuja de campo de fuerza dorada (borde fino, malla hexagonal) y un puente dorado, un tubo simple, que
    une las dos burbujas de superficie a superficie: es la fuerza que sostiene al electrón (tenue en reposo, más intensa al estirarlo). Con cada toque sale de la burbuja del electrón, hacia afuera
-   y desvaneciéndose, otro puente igual en sentido contrario: la fuerza de quien tira. Al arrancarlo: destello, onda de choque, chispas luminosas, estela y un «+» sobre el átomo (catión).
+   y desvaneciéndose, otro puente igual en sentido contrario: la fuerza de quien tira. Al arrancarlo: destello, onda de choque, chispas luminosas, estela y, flotando junto al átomo, el cartel con su símbolo y su carga (Li⁺), el mismo que usan las uniones.
    La primera vez (por carga de la página) salta un cartel en el centro, como los del tutorial, con los datos; al cerrarlo aparece el botón ⓘ al lado para ver o esconder el panel.
    «Devolver el electrón» ocupa el lugar del botón de tocar y queda bloqueado un rato (y mientras esté el cartel), para que los últimos toques de la ráfaga no lo aprieten sin querer.
    Todo lo luminoso usa una mezcla aditiva que NO toca la transparencia del lienzo (si no, lo "apagado" oscurece la cámara y se ven manchas negras).
@@ -2067,8 +2067,6 @@ const ADD={blending:TH.CustomBlending,blendEquation:TH.AddEquation,blendSrc:TH.S
 const tex=f=>{const c=document.createElement("canvas");c.width=c.height=64;f(c.getContext("2d"));return new TH.CanvasTexture(c)};
 const GL=tex(x=>{const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,"rgba(255,255,255,1)");g.addColorStop(.3,"rgba(255,255,255,.5)");g.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=g;x.fillRect(0,0,64,64)});
 const RG=tex(x=>{const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,"rgba(255,255,255,0)");g.addColorStop(.62,"rgba(255,255,255,0)");g.addColorStop(.84,"rgba(255,255,255,1)");g.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=g;x.fillRect(0,0,64,64)});
-const BG=tex(x=>{const g=x.createRadialGradient(32,32,4,32,32,31);g.addColorStop(0,"rgba(255,120,90,1)");g.addColorStop(.8,"rgba(230,40,40,1)");g.addColorStop(1,"rgba(255,255,255,.9)");x.fillStyle=g;x.beginPath();x.arc(32,32,30,0,6.2832);x.fill();
- x.strokeStyle="#fff";x.lineWidth=7;x.lineCap="round";x.beginPath();x.moveTo(32,16);x.lineTo(32,48);x.moveTo(16,32);x.lineTo(48,32);x.stroke()});
 /* haces: un tubo con boca de trompeta (nace fino y se abre en cono, sigue como banda y se cierra un poco al final) y un shader tipo puente de luz de Portal:
    rieles brillantes en los bordes, malla hexagonal y pulsos de luz que corren por dentro (uD = +1 hacia el origen, −1 hacia afuera) */
 const CYLG=new TH.CylinderGeometry(1,1,1,36,1,true),SPH=new TH.SphereGeometry(1,40,28),UP=new TH.Vector3(0,1,0),ZERO=new TH.Vector3(),v1=new TH.Vector3(),v2=new TH.Vector3(),v3=new TH.Vector3(),v4=new TH.Vector3(),v5=new TH.Vector3(),v6=new TH.Vector3();
@@ -2085,7 +2083,7 @@ const C0=[.24,.65,1],C1=[1,.2,.15],CW=[1,.93,.6],GOLD=[1,.78,.2],mix=(a,b,t)=>[a
 const shMat=(c,d,fs,vs,fe)=>new TH.ShaderMaterial(Object.assign({uniforms:{uC:{value:new TH.Color(c[0],c[1],c[2])},uO:{value:0},uT:{value:0},uD:{value:d},uA:{value:1},uFe:{value:fe||0}},vertexShader:vs||VS,fragmentShader:fs,transparent:true,depthWrite:false,side:TH.DoubleSide},ADD));
 const setC=(sp,c,o)=>{sp.material.color.setRGB(c[0],c[1],c[2]);sp.material.opacity=Math.min(1,Math.max(0,o))};
 const ST={},SN=26,TL=12,G={visto:0};let cartel=null;/* chispas · puntos de la estela · «ya se mostró el cartel central» */
-const mk=()=>({root:null,E:[],tg:null,p:0,kick:0,pulse:0,fp:0,taps:0,lt:0,gone:0,tf:0,N:8,dec:1,D:0,R:0,rn:0,fx:null,mod:0,lit:0,rad:null,key:"",ph:[R()*6.28,R()*6.28],si:0,hist:[],pend:0,seen:0,open:0,pendOpen:0});
+const mk=()=>({root:null,E:[],tg:null,p:0,kick:0,pulse:0,fp:0,taps:0,lt:0,gone:0,tf:0,N:8,dec:1,D:0,R:0,rn:0,fx:null,mod:0,lit:0,rad:null,key:"",ph:[R()*6.28,R()*6.28],si:0,hist:[],pend:0,mo:null,wo:null,rvm:0,tagSp:null,seen:0,open:0,pendOpen:0});
 function parts(z){const m=$("m"+z),w=m&&m.querySelector(":scope > a-entity"),i=w&&w.querySelector("[gltf-model]"),r=i&&i.getObject3D&&i.getObject3D("mesh");return r?{m,w,inner:i,r}:null}
 function link(m,a,b,r){v2.copy(b).sub(a);const l=v2.length();m.visible=l>1e-6&&r>0;if(!m.visible)return 0;m.position.copy(a).addScaledVector(v2,.5);m.quaternion.setFromUnitVectors(UP,v2.divideScalar(l));m.scale.set(r,l,r);return l}
 /* la radioactividad mueve a los electrones de su lista: el que tiramos sale de esa lista mientras dura y vuelve después */
@@ -2095,9 +2093,8 @@ function rad(z,s,out){const a=window.__RAD&&window.__RAD.AT&&window.__RAD.AT[z];
 function mkfx(P){const g=new TH.Group();g.name="fx_ion";
  const spr=(map,col)=>{const sp=new TH.Sprite(new TH.SpriteMaterial(Object.assign({map,color:col,transparent:true,depthWrite:false},ADD)));sp.visible=false;sp.renderOrder=20;g.add(sp);return sp};
  const mesh=(geo,mat,ro)=>{const m=new TH.Mesh(geo,mat);m.visible=false;m.renderOrder=ro;m.frustumCulled=false;g.add(m);return m};
- const badge=new TH.Sprite(new TH.SpriteMaterial({map:BG,transparent:true,depthTest:false}));badge.visible=false;badge.renderOrder=22;g.add(badge);
  return P.inner.object3D.add(g),{g,beam:mesh(CYLG,shMat(GOLD,1,FSB),18),pull:mesh(CYLG,shMat(C0,-1,FSB,null,1),18),bubble:mesh(SPH,shMat(GOLD,1,FSS),17),ebub:mesh(SPH,shMat(GOLD,1,FSS),17),
-  aura:spr(GL,0xffc733),glow:spr(GL,0x3da5ff),nuc:spr(GL,0xffc733),badge,rings:[0,1,2,3].map(()=>({s:spr(RG,0xffffff),t:-1,dur:.5,a:0,b:1,pos:new TH.Vector3(),col:C0,op:1})),
+  aura:spr(GL,0xffc733),glow:spr(GL,0x3da5ff),nuc:spr(GL,0xffc733),rings:[0,1,2,3].map(()=>({s:spr(RG,0xffffff),t:-1,dur:.5,a:0,b:1,pos:new TH.Vector3(),col:C0,op:1})),
   sp:Array.from({length:SN},()=>({s:spr(GL,0xffd070),p:new TH.Vector3(),v:new TH.Vector3(),l:0,d:1})),tr:Array.from({length:TL},()=>spr(GL,0xffe9a0))}}
 function ring(fx,pos,a,b,dur,col,op){const r=fx.rings.find(q=>q.t<0)||fx.rings[0];r.t=0;r.dur=dur;r.a=a;r.b=b;r.pos.copy(pos);r.col=col;r.op=op}
 /* los electrones sueltos del modelo (las mallas «Electron_n#…») y el núcleo (protones y neutrones); se elige el electrón de la capa más externa */
@@ -2117,11 +2114,12 @@ function setup(z,P,s){
   E.push({o,base:o.position.clone(),sc0:o.scale.clone(),c,r:c.length(),rl,dir,pa,pb:new TH.Vector3().crossVectors(dir,pa).normalize(),n,nn:n==null?-1:n,m3:new TH.Matrix3().setFromMatrix4(pm),cur:c.clone()})});
  let tg=null;for(const e of E)if(!tg||e.nn>tg.nn||(e.nn===tg.nn&&e.r>tg.r))tg=e;
  if(s.fx&&s.fx.g.parent)s.fx.g.parent.remove(s.fx.g);
- s.root=root;s.E=E;s.tg=tg;s.R=E.length?Math.max.apply(null,E.map(e=>e.r)):0;s.D=tg?Math.max(s.R*.75,tg.rl*6):0;s.rn=Math.max(rn,s.R*.06);
+ s.root=root;s.E=E;s.tg=tg;s.R=E.length?Math.max.apply(null,E.map(e=>e.r)):0;s.D=tg?Math.max(s.R*.75,tg.rl*6):0;s.rn=Math.max(rn,s.R*.06);s.mo=P.m.object3D;s.wo=P.w.object3D;
+ {let mx=-1;E.forEach(e=>{if(e.nn>mx)mx=e.nn});const mr=E.length?Math.max.apply(null,E.map(e=>e.r)):0,out=mx>=0?E.filter(e=>e.nn===mx):E.filter(e=>e.r>.9*mr);s.rvm=out.length?out.reduce((a,e)=>a+e.r,0)/out.length:s.R}/* radio visible: distancia media de los electrones de la última capa, como en las uniones */
  s.N=NTAP(z);s.dec=DEC(z);
  s.p=0;s.kick=0;s.pulse=0;s.fp=0;s.taps=0;s.gone=0;s.tf=0;s.mod=0;s.lit=0;s.rad=null;s.key="";s.hist.length=0;s.pend=0;s.fx=mkfx(P)}
-function clearFx(s){const fx=s.fx;if(!fx)return;
- [fx.beam,fx.pull,fx.bubble,fx.ebub,fx.aura,fx.glow,fx.nuc,fx.badge].forEach(o=>o.visible=false);fx.rings.forEach(r=>{r.t=-1;r.s.visible=false});
+function clearFx(s){if(s.tagSp)s.tagSp.visible=false;const fx=s.fx;if(!fx)return;
+ [fx.beam,fx.pull,fx.bubble,fx.ebub,fx.aura,fx.glow,fx.nuc].forEach(o=>o.visible=false);fx.rings.forEach(r=>{r.t=-1;r.s.visible=false});
  fx.sp.forEach(q=>{q.l=0;q.s.visible=false});fx.tr.forEach(o=>o.visible=false);s.hist.length=0}
 function restore(z,s,fl){const e=s.tg;
  if(e){e.o.position.copy(e.base);e.o.scale.copy(e.sc0);e.o.visible=true;e.cur.copy(e.c);try{CAPAS.aplicarModelo(s.root)}catch(_){}}
@@ -2140,6 +2138,26 @@ function tap(){const S=window.SEL,s=S&&S.n===1&&S.z!=null?ST[S.z]:null;
  if(!s||!s.tg||s.gone||F.activo!=="ion"||bh.disabled)return;
  const now=performance.now()/1000;s.lt=now;s.taps++;
  s.p=Math.min(1,s.p+1/s.N);s.kick=Math.min(.2,s.kick+.06+.05*(1-s.p));s.pulse=1;s.fp=1;s.pend|=1;vib(8)}
+/* ---- cartel de carga flotante (Li⁺): el MISMO que usan las uniones para Na⁺ y Cl⁻ (mismo dibujo, colores, rebote y ubicación junto al átomo, medidos igual) ---- */
+const TAGS={},iv=new TH.Matrix4(),m4=new TH.Matrix4(),cu=new TH.Vector3(),cr=new TH.Vector3(),sv3=new TH.Vector3();
+function tag(sym,n,pos){const k=sym+n+pos;if(TAGS[k])return TAGS[k];
+ const c=document.createElement("canvas");c.width=320;c.height=160;const x=c.getContext("2d"),col=pos?"#ff8a50":"#4db8ff",
+  f1="700 76px system-ui,-apple-system,'Segoe UI',sans-serif",f2="700 48px system-ui,-apple-system,'Segoe UI',sans-serif",ch=(n>1?n:"")+(pos?"+":"\u2212");
+ x.font=f1;const w1=x.measureText(sym).width;x.font=f2;const w2=x.measureText(ch).width,x0=160-(w1+4+w2)/2;x.textBaseline="middle";x.textAlign="left";
+ const dib=()=>{x.font=f1;x.fillText(sym,x0,94);x.font=f2;x.fillText(ch,x0+w1+4,60)};
+ x.shadowColor="rgba(4,8,20,.9)";x.shadowBlur=16;x.fillStyle="rgba(4,8,20,.9)";dib();dib();/* halo oscuro: se lee también sobre fondos claros */
+ x.shadowColor=col;x.shadowBlur=22;x.fillStyle=col;dib();dib();x.shadowBlur=5;x.fillStyle="#fff";x.globalAlpha=.95;dib();
+ const sp=new TH.Sprite(new TH.SpriteMaterial({map:new TH.CanvasTexture(c),transparent:true,depthTest:false,depthWrite:false}));sp.renderOrder=21;sp.visible=false;return TAGS[k]=sp}
+function cartelIon(z,s){
+ const sp=s.tagSp||(s.tagSp=tag((DAT[z]&&DAT[z].s)||"?",1,1));
+ if(!s.gone||!s.mo){sp.visible=false;return}
+ if(sp.parent!==s.mo)s.mo.add(sp);/* igual que en las uniones, cuelga del marcador del átomo */
+ const sc=document.querySelector("a-scene"),cam=sc&&sc.camera;if(!cam){sp.visible=false;return}
+ const te=s.tf-.3,e=Math.min(1,te/.38)-1,pop=te<0?0:1+2.70158*e*e*e+1.70158*e*e;/* rebote «easeOutBack» de 0,38 s */
+ iv.copy(s.mo.matrixWorld).invert();const me=cam.matrixWorld;cr.setFromMatrixColumn(me,0).transformDirection(iv);cu.setFromMatrixColumn(me,1).transformDirection(iv);
+ m4.multiplyMatrices(iv,s.root.matrixWorld);const R=s.rvm*(sv3.setFromMatrixScale(m4).x||1),tw=Math.max(.62,1.45*R);/* R: radio visible del átomo (sigue al zoom) */
+ sp.position.copy(s.wo.position).addScaledVector(cu,R*1.02+.3*tw).addScaledVector(cr,R*.22);
+ const k=Math.max(0,pop)*tw;sp.scale.set(k,k*.5,1);sp.material.opacity=Math.min(1,Math.max(0,pop));sp.visible=pop>.02}
 /* un cuadro de la escena de un átomo (z) */
 function apply(z,s,dt,t){
  const e=s.tg,fx=s.fx,root=s.root,rn=s.rn;
@@ -2198,9 +2216,8 @@ function apply(z,s,dt,t){
  /* anillos */
  for(const r of fx.rings){if(r.t<0){r.s.visible=false;continue}r.t+=dt;const u=r.t/r.dur;if(u>=1){r.t=-1;r.s.visible=false;continue}
   const k=1-(1-u)*(1-u);r.s.visible=true;r.s.position.copy(r.pos);r.s.scale.setScalar(r.a+(r.b-r.a)*k);setC(r.s,r.col,r.op*(1-u))}
- /* «+» del catión: aparece con un rebote */
- fx.badge.visible=!!s.gone&&s.tf>.05;
- if(fx.badge.visible){const u=cl((s.tf-.05)/.4,0,1),bb=1+2.2*Math.pow(u-1,3)+1.2*Math.pow(u-1,2);fx.badge.position.set(0,s.R*1.3+e.rl*2,0);fx.badge.scale.setScalar(s.R*.34*Math.max(bb,0)+1e-4)}}
+ /* cartel flotante con el símbolo y su carga (Li⁺): el mismo de las uniones, con el mismo rebote al aparecer */
+ cartelIon(z,s)}
 /* «Devolver el electrón» bloqueado: un ratito tras el arranque y mientras esté el cartel central */
 const bloq=(s,z)=>s.tf<.8||cartel===z||!!s.pendOpen;
 /* textos y botones según el estado; solo se reescriben cuando cambian */
