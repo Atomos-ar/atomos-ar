@@ -2194,7 +2194,10 @@ function apply(z,s,dt,t){
  if(fx.ebub.visible){fx.ebub.position.copy(e.cur);fx.ebub.scale.setScalar(Rbe*(.85+.15*f)*(1+.03*br2+.5*s.kick));eu.uO.value=((.8+.2*s.p)*(.85+.15*br2)+.5*s.kick)*f;eu.uT.value=(eu.uT.value+dt*.12)%1;eu.uC.value.setRGB.apply(eu.uC.value,mix(GOLD,[1,.45,.12],s.gone?0:s.p))}
  /* la fuerza del núcleo: un puente dorado que une la burbuja del núcleo con la del electrón (tenue en reposo, más intenso cuanto más se lo estira); la luz corre hacia el núcleo */
  const bo=s.gone?Math.max(0,.9-s.tf*2.5):.3+.7*Math.pow(s.p,.7),b=fx.beam.material.uniforms;
- const RA=fx.bubble.scale.x,RB=fx.ebub.scale.x,L=e.cur.length(),Rt=Math.max(.16,.3*(1-.4*s.p))*RB,rho=RB*(1.3+1.3*s.p);/* con más tensión el cuello se adelgaza y el empalme se alarga: la goma se estira */
+ const RA=fx.bubble.scale.x,RB=fx.ebub.scale.x,L=e.cur.length(),Rt=Math.max(.12,.24*(1-.4*s.p))*RB;/* con más tensión el cuello se adelgaza y el empalme se alarga: la goma se estira */
+ let rho=RB*(1.9+1.5*s.p);/* cuello más fino y empalmes más abiertos: el tubo se ensancha más hacia las puntas */
+ {const sm=r=>emp(RA,Rt,r).sc+emp(RB,Rt,r).sc,lim=L*.98;/* los dos empalmes no pueden pisarse (se vería un escalón): si no entran, se achica rho sin bajar del valor anterior */
+  if(sm(rho)>lim){let lo=RB*(1.3+1.3*s.p),hi=rho;if(sm(lo)>lim)rho=lo;else{for(let i=0;i<14;i++){const md=(lo+hi)/2;if(sm(md)>lim)hi=md;else lo=md}rho=lo}}}
  const g=puente(RA,RB,Rt,rho,L,1),len=g.s1-g.s0;
  if(L>1e-6)v4.copy(e.cur).divideScalar(L);else v4.copy(e.dir);
  fx.beam.visible=bo>.02&&len>1e-3&&L>RA+RB*1.05&&fx.ebub.visible;/* si las burbujas se tocan o se pisan no hay nada que unir */
