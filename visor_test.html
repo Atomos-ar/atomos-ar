@@ -2200,7 +2200,7 @@ function apply(z,s,dt,t){
  if(fx.ebub.visible){fx.ebub.position.copy(e.cur);fx.ebub.scale.setScalar(Rbe*(.85+.15*f)*(1+.03*br2+.5*s.kick));eu.uO.value=((.8+.2*s.p)*(.85+.15*br2)+.5*s.kick)*f;eu.uT.value=(eu.uT.value+dt*.12)%1;eu.uC.value.setRGB.apply(eu.uC.value,mix(GOLD,[1,.45,.12],s.gone?0:s.p))}
  /* la fuerza del núcleo: un puente dorado que une la burbuja del núcleo con la del electrón (tenue en reposo, más intenso cuanto más se lo estira); la luz corre hacia el núcleo */
  const bo=s.gone?Math.max(0,.9-s.tf*2.5):.3+.7*Math.pow(s.p,.7),b=fx.beam.material.uniforms;
- const RA=fx.bubble.scale.x,RB=fx.ebub.scale.x,L=e.cur.length(),Rt=Math.min(.42*(1-.45*s.p)*RB,.55*RA);/* cintura: cuanto más se estira el electrón, más fina (la goma se adelgaza) */
+ const RA=fx.bubble.scale.x,RB=fx.ebub.scale.x,L=e.cur.length(),Rt=Math.min(.58*(1-.4*s.p)*RB,.68*RA);/* cintura: cuanto más se estira el electrón, más fina (la goma se adelgaza) */
  const g=fusion(RA,RB,Rt,L),len=g.s1-g.s0;
  if(L>1e-6)v4.copy(e.cur).divideScalar(L);else v4.copy(e.dir);
  fx.beam.visible=bo>.02&&len>1e-3&&L>RA+RB*1.05&&fx.ebub.visible;/* si las burbujas se tocan o se pisan no hay nada que unir */
