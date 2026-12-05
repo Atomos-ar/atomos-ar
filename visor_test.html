@@ -2071,17 +2071,18 @@ const RG=tex(x=>{const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop
    rieles brillantes en los bordes, malla hexagonal y pulsos de luz que corren por dentro (uD = +1 hacia el origen, −1 hacia afuera) */
 const CYLG=new TH.CylinderGeometry(1,1,1,36,1,true),SPH=new TH.SphereGeometry(1,40,28),UP=new TH.Vector3(0,1,0),ZERO=new TH.Vector3(),v1=new TH.Vector3(),v2=new TH.Vector3(),v3=new TH.Vector3(),v4=new TH.Vector3(),v5=new TH.Vector3(),v6=new TH.Vector3();
 const VSB="uniform float uRA;uniform float uRB;uniform float uRt;uniform float uRho;uniform float uL;uniform float uS0;uniform float uS1;uniform float uBe;varying vec2 vUv;varying vec3 vN;varying vec3 vV;void main(){float Lm=uS1-uS0;float s=uS0+(position.y+0.5)*Lm;float h=uRt+uRho;float scA=sqrt(max((uRA+uRho)*(uRA+uRho)-h*h,0.0));float scB=sqrt(max((uRB+uRho)*(uRB+uRho)-h*h,0.0));float r=uRt;float dr=0.0;if(s<scA){float q=s-scA;float w=sqrt(max(uRho*uRho-q*q,0.000001));r=h-w;dr=q/w;}else if(uBe>0.5&&s>uL-scB){float q=s-(uL-scB);float w=sqrt(max(uRho*uRho-q*q,0.000001));r=h-w;dr=q/w;}vec2 d=position.xz;vec3 p=vec3(d.x*r,position.y,d.y*r);vUv=uv;vN=normalize(normalMatrix*vec3(d.x,-dr*Lm,d.y));vec4 mv=modelViewMatrix*vec4(p,1.0);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}";
-const VS="varying vec2 vUv;varying vec3 vN;varying vec3 vV;void main(){vUv=uv;vN=normalize(normalMatrix*normal);vec4 mv=modelViewMatrix*vec4(position,1.0);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}";
+const VS="varying vec2 vUv;varying vec3 vN;varying vec3 vV;varying vec3 vP;void main(){vP=position;vUv=uv;vN=normalize(normalMatrix*normal);vec4 mv=modelViewMatrix*vec4(position,1.0);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}";
 const HEX="float hx(vec2 p){p=abs(p);return max(dot(p,vec2(0.5,0.8660254)),p.x);}float hexl(vec2 q){vec2 r=vec2(1.0,1.7320508);vec2 h=r*0.5;vec2 a=mod(q,r)-h;vec2 b=mod(q-h,r)-h;vec2 g=dot(a,a)<dot(b,b)?a:b;return 1.0-smoothstep(0.0,0.07,0.5-hx(g));}";
 const FSB="uniform vec3 uC;uniform float uO;uniform float uT;uniform float uD;uniform float uA;uniform float uFe;varying vec2 vUv;varying vec3 vN;varying vec3 vV;"+HEX+
  "void main(){float f=abs(dot(normalize(vN),normalize(vV)));float rim=pow(1.0-f,2.5);float cell=hexl(vec2(vUv.x*8.0,vUv.y*8.0*uA+uD*uT*3.4641016));"+
- "float pulse=pow(max(0.0,sin((vUv.y*2.0+uD*uT)*6.2832)),6.0);float tail=1.0-uFe*smoothstep(0.45,1.0,vUv.y);float ef=smoothstep(0.0,0.05,vUv.y)*mix(smoothstep(0.0,0.05,1.0-vUv.y),1.0,uFe);"+
- "float a=(0.10*f+0.5*cell*(0.4+0.6*f)+0.6*pulse*f+0.9*rim)*uO*tail*ef;gl_FragColor=vec4(mix(uC,vec3(1.0),0.35*rim+0.25*pulse),clamp(a,0.0,1.0));}",
- FSS="uniform vec3 uC;uniform float uO;uniform float uT;varying vec2 vUv;varying vec3 vN;varying vec3 vV;"+HEX+
+ "float pulse=pow(max(0.0,sin((vUv.y*2.0+uD*uT)*6.2832)),6.0);float tail=1.0-uFe*smoothstep(0.45,1.0,vUv.y);"+
+ "float a=(0.10*f+0.5*cell*(0.4+0.6*f)+0.6*pulse*f+0.9*rim)*uO*tail;gl_FragColor=vec4(mix(uC,vec3(1.0),0.35*rim+0.25*pulse),clamp(a,0.0,1.0));}",
+ FSS="uniform vec3 uC;uniform float uO;uniform float uT;uniform vec3 uAx1;uniform float uK1;uniform vec3 uAx2;uniform float uK2;varying vec2 vUv;varying vec3 vN;varying vec3 vV;varying vec3 vP;"+HEX+
  "void main(){float f=abs(dot(normalize(vN),normalize(vV)));float rim=pow(1.0-f,3.0);float cell=hexl(vec2(vUv.x*16.0,vUv.y*8.0+uT*1.7320508));"+
- "float a=(0.65*rim+0.2*cell*(1.0-0.6*f)+0.05)*uO;gl_FragColor=vec4(mix(uC,vec3(1.0),0.4*rim),clamp(a,0.0,1.0));}";
+ "float a=(0.65*rim+0.2*cell*(1.0-0.6*f)+0.05)*uO;vec3 dp=normalize(vP);float o1=smoothstep(uK1-0.015,uK1+0.015,dot(dp,uAx1));float o2=smoothstep(uK2-0.015,uK2+0.015,dot(dp,uAx2));a*=(1.0-o1)*(1.0-o2);"+
+ "gl_FragColor=vec4(mix(uC,vec3(1.0),0.4*rim),clamp(a,0.0,1.0));}";
 const C0=[.24,.65,1],C1=[1,.2,.15],CW=[1,.93,.6],GOLD=[1,.78,.2],mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
-const shMat=(c,d,fs,vs,fe)=>new TH.ShaderMaterial(Object.assign({uniforms:{uC:{value:new TH.Color(c[0],c[1],c[2])},uO:{value:0},uT:{value:0},uD:{value:d},uA:{value:1},uFe:{value:fe||0},uRA:{value:1},uRB:{value:1},uRt:{value:.1},uRho:{value:.1},uL:{value:1},uS0:{value:0},uS1:{value:1},uBe:{value:1}},vertexShader:vs||VS,fragmentShader:fs,transparent:true,depthWrite:false,side:TH.DoubleSide},ADD));
+const shMat=(c,d,fs,vs,fe)=>new TH.ShaderMaterial(Object.assign({uniforms:{uC:{value:new TH.Color(c[0],c[1],c[2])},uO:{value:0},uT:{value:0},uD:{value:d},uA:{value:1},uFe:{value:fe||0},uRA:{value:1},uRB:{value:1},uRt:{value:.1},uRho:{value:.1},uL:{value:1},uS0:{value:0},uS1:{value:1},uBe:{value:1},uAx1:{value:new TH.Vector3(0,1,0)},uK1:{value:2},uAx2:{value:new TH.Vector3(0,1,0)},uK2:{value:2}},vertexShader:vs||VS,fragmentShader:fs,transparent:true,depthWrite:false,side:TH.DoubleSide},ADD));
 const setC=(sp,c,o)=>{sp.material.color.setRGB(c[0],c[1],c[2]);sp.material.opacity=Math.min(1,Math.max(0,o))};
 const ST={},SN=26,TL=12,G={visto:0};let cartel=null;/* chispas · puntos de la estela · «ya se mostró el cartel central» */
 const mk=()=>({root:null,E:[],tg:null,p:0,kick:0,pulse:0,fp:0,taps:0,lt:0,gone:0,tf:0,N:8,dec:1,D:0,R:0,rn:0,fx:null,mod:0,lit:0,rad:null,key:"",ph:[R()*6.28,R()*6.28],si:0,hist:[],pend:0,mo:null,wo:null,rvm:0,tagSp:null,seen:0,open:0,pendOpen:0});
@@ -2198,14 +2199,17 @@ function apply(z,s,dt,t){
  if(L>1e-6)v4.copy(e.cur).divideScalar(L);else v4.copy(e.dir);
  fx.beam.visible=bo>.02&&len>1e-3&&L>RA+RB*1.05&&fx.ebub.visible;/* si las burbujas se tocan o se pisan no hay nada que unir */
  if(fx.beam.visible){v5.copy(v4).multiplyScalar(g.s0);v6.copy(v4).multiplyScalar(g.s1);link(fx.beam,v5,v6,1);/* de burbuja a burbuja: nace tangente a cada una y se va afinando hasta el cuello, como una goma que las une */
+  bu.uK1.value=g.s0/RA;bu.uAx1.value.copy(v4);eu.uK1.value=(L-g.s1)/RB;eu.uAx1.value.copy(v4).negate();/* las burbujas se abren justo donde empalma el puente: la superficie sigue de una a otra sin cortes */
   b.uO.value=bo;b.uRA.value=RA;b.uRB.value=RB;b.uRt.value=Rt;b.uRho.value=rho;b.uL.value=L;b.uS0.value=g.s0;b.uS1.value=g.s1;b.uBe.value=1;b.uA.value=len/(6.2832*Rt*1.8);b.uT.value=(b.uT.value+dt*(.5+1.5*nrm(z))*(.6+.8*s.p))%1}
+ else{bu.uK1.value=2;eu.uK1.value=2}
  /* la fuerza de quien tira: con cada toque, un haz en sentido contrario (hacia afuera), del color de la tensión */
  const fp=s.gone?0:s.fp,pu=fx.pull.material.uniforms;
  fx.pull.visible=fp>.03;
  if(fx.pull.visible){const Lp=s.R*.55*(.6+.4*fp)+e.rl*4,Rp=.26*RB*(1+.5*fp),rp=RB*(1.1+1.1*fp),gp=puente(RB,1,Rp,rp,Lp,0);/* sale de la burbuja del electrón, empalmada igual, hacia afuera y se desvanece */
   const lp=Lp-gp.s0;fx.pull.visible=lp>1e-3;
   if(fx.pull.visible){v5.copy(e.cur).addScaledVector(e.dir,gp.s0);v6.copy(e.cur).addScaledVector(e.dir,Lp);link(fx.pull,v5,v6,1);
-   pu.uC.value.setRGB(col[0],col[1],col[2]);pu.uO.value=fp*(.55+.45*s.p);pu.uRA.value=RB;pu.uRB.value=1;pu.uRt.value=Rp;pu.uRho.value=rp;pu.uL.value=Lp;pu.uS0.value=gp.s0;pu.uS1.value=Lp;pu.uBe.value=0;pu.uA.value=lp/(6.2832*Rp*1.8);pu.uT.value=(pu.uT.value+dt*3)%1}}
+   eu.uK2.value=gp.s0/RB;eu.uAx2.value.copy(e.dir);pu.uC.value.setRGB(col[0],col[1],col[2]);pu.uO.value=fp*(.55+.45*s.p);pu.uRA.value=RB;pu.uRB.value=1;pu.uRt.value=Rp;pu.uRho.value=rp;pu.uL.value=Lp;pu.uS0.value=gp.s0;pu.uS1.value=Lp;pu.uBe.value=0;pu.uA.value=lp/(6.2832*Rp*1.8);pu.uT.value=(pu.uT.value+dt*3)%1}}
+ if(!fx.pull.visible)eu.uK2.value=2;/* sin puente de quien tira, la burbuja del electrón vuelve a cerrarse de ese lado */
  /* anillo que sale del núcleo con cada toque */
  if(s.pend&1){s.pend&=~1;ring(fx,ZERO,s.R*.25,s.R*(.9+.25*s.p),.45,col,.5+.3*s.p)}
  /* resplandor del electrón y pulso del núcleo */
