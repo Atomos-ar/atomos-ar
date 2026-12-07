@@ -222,64 +222,77 @@ if(sc)sc.addEventListener("loaded",()=>setTimeout(()=>document.querySelectorAll(
 })();
 </script>
 <script>
-/* ---------- Formas reales: cada átomo toma la forma de SUS orbitales ----------
-   1) Cada subnivel s/p/d/f se redibuja con la forma angular verdadera (s esfera, p mancuernas en x/y/z, d trébol y dz², f de ocho lóbulos).
-   2) Solo se dibujan los orbitales OCUPADOS según la configuración electrónica del átomo (regla de Hund): el B tiene un solo p, el C dos, el N tres...
-      por eso cada elemento tiene una silueta distinta. El tamaño de cada subnivel es el del modelo original (nada cambia de escala).
-   3) Unión covalente de dos marcadores (átomos del bloque p o H): la capa de valencia se hibrida. Se arman tantos lóbulos como dominios
-      (1 enlace + pares libres) con los ángulos de VSEPR (180°, 120°, 109,5°) y uno apunta al átomo vecino. Ej.: HCl, O₂ (trigonal), N₂ (lineal).
-   Se apaga con ?formas=0. */
+/* ---------- Formas reales (v2): cada átomo toma la forma de SUS orbitales ----------
+   · s = esfera, pero se dibuja como burbuja de jabón (solo el borde se ve) para que las capas s ya no tapen todo el átomo.
+   · p = dos lóbulos esféricos por eje; d = trébol de 4 lóbulos y dz² (2 lóbulos + anillo); f = 8 lóbulos. Mallas lisas (no facetadas).
+   · Fase de la onda: la parte "+" de cada lóbulo va con el color de la capa y la parte "−" con el mismo color más oscuro (como en los libros).
+   · Solo se dibujan los orbitales OCUPADOS según la configuración electrónica (regla de Hund): B un p, C dos, N tres, O...
+   · Los electrones se acomodan sobre las puntas de esos lóbulos (los .glb los traían sobre ejes girados al azar).
+   · Todos los subniveles de un átomo comparten los mismos ejes x, y, z. El tamaño de cada subnivel es el del modelo original.
+   · Unión covalente de dos marcadores (bloque p y H): los lóbulos de valencia se hibridan, uno por enlace/par libre, con los ángulos VSEPR, y uno apunta al vecino.
+   ?formas=0 lo apaga. */
 (function(){
  const Q=new URLSearchParams(location.search);if(Q.get("formas")==="0")return;
  const TH=window.AFRAME&&AFRAME.THREE;if(!TH)return;
  const SUP="⁰¹²³⁴⁵⁶⁷⁸⁹",S3=Math.sqrt(3),ZA=new TH.Vector3(0,0,1);
- const CORE={He:"1s²",Ne:"[He]2s²2p⁶",Ar:"[Ne]3s²3p⁶",Kr:"[Ar]4s²3d¹⁰4p⁶",Xe:"[Kr]5s²4d¹⁰5p⁶",Rn:"[Xe]6s²4f¹⁴5d¹⁰6p⁶"};
- function cfg(s,o){s=String(s||"").replace(/\s/g,"");s.replace(/\[(\w+)\]/g,(m,k)=>{if(CORE[k])cfg(CORE[k],o);return""});
-  s.replace(/(\d)([spdf])([⁰¹²³⁴⁵⁶⁷⁸⁹]+)/g,(m,n,l,e)=>{o[n+l]=+[...e].map(c=>SUP.indexOf(c)).join("")});return o}
- const ORB={s:[["s",(x,y,z)=>1]],p:[["z",(x,y,z)=>z],["x",(x,y,z)=>x],["y",(x,y,z)=>y]],
+ const ORDER=[];for(let n=1;n<8;n++)for(let l=0;l<Math.min(n,4);l++)ORDER.push([n,l]);ORDER.sort((a,b)=>(a[0]+a[1])-(b[0]+b[1])||a[0]-b[0]);
+ const OVR={24:"3d5 4s1",29:"3d10 4s1",41:"4d4 5s1",42:"4d5 5s1",44:"4d7 5s1",45:"4d8 5s1",46:"4d10 5s0",47:"4d10 5s1",57:"5d1 4f0",58:"4f1 5d1",64:"4f7 5d1",78:"5d9 6s1",79:"5d10 6s1",89:"6d1 5f0",90:"6d2 5f0",91:"5f2 6d1",92:"5f3 6d1",93:"5f4 6d1",96:"5f7 6d1",103:"6d0 7p1"};
+ function gcfg(z){const o={};let left=z;for(const [n,l] of ORDER){if(left<=0)break;const e=Math.min(left,2*(2*l+1));o[n+"spdf"[l]]=e;left-=e}
+  (OVR[z]||"").split(" ").filter(Boolean).forEach(t=>{o[t[0]+t[1]]=+t.slice(2)});for(const k in o)if(o[k]<=0)delete o[k];return o}
+ const ORB={s:[["s",()=>1]],p:[["x",(x,y,z)=>x],["y",(x,y,z)=>y],["z",(x,y,z)=>z]],
   d:[["z2",(x,y,z)=>3*z*z-1],["xz",(x,y,z)=>x*z],["yz",(x,y,z)=>y*z],["xy",(x,y,z)=>x*y],["x2y2",(x,y,z)=>x*x-y*y]],
-  f:[["z3",(x,y,z)=>z*(2*z*z-3*x*x-3*y*y)],["xz2",(x,y,z)=>x*(4*z*z-x*x-y*y)],["yz2",(x,y,z)=>y*(4*z*z-x*x-y*y)],["xyz",(x,y,z)=>x*y*z],
-   ["zx2y2",(x,y,z)=>z*(x*x-y*y)],["x3",(x,y,z)=>x*(x*x-3*y*y)],["y3",(x,y,z)=>y*(3*x*x-y*y)]]};
- const GEO={};
- function geo(key,f){if(GEO[key])return GEO[key];const nu=28,nv=18,P=[],D=[];let mx=1e-6;
-  for(let j=0;j<=nv;j++){const t=Math.PI*j/nv;for(let i=0;i<=nu;i++){const p=2*Math.PI*i/nu,x=Math.sin(t)*Math.cos(p),y=Math.sin(t)*Math.sin(p),z=Math.cos(t),r=Math.abs(f(x,y,z));if(r>mx)mx=r;D.push(x,y,z,r)}}
-  for(let k=0;k<D.length;k+=4){const r=D[k+3]/mx;P.push(D[k]*r,D[k+1]*r,D[k+2]*r)}
+  f:[["z3",(x,y,z)=>z*(5*z*z-3)],["xz2",(x,y,z)=>x*(5*z*z-1)],["yz2",(x,y,z)=>y*(5*z*z-1)],["zx2y2",(x,y,z)=>z*(x*x-y*y)],["xyz",(x,y,z)=>x*y*z],["x3",(x,y,z)=>x*(x*x-3*y*y)],["y3",(x,y,z)=>y*(3*x*x-y*y)]]};
+ const Q2=Math.SQRT1_2,PK={/* dirección de la punta de cada lóbulo, mismo orden que ORB */
+  p:[[1,0,0],[0,1,0],[0,0,1]],d:[[0,0,1],[Q2,0,Q2],[0,Q2,Q2],[Q2,Q2,0],[1,0,0]],
+  f:[[0,0,1],[.5158,0,.8567],[0,.5158,.8567],[.8165,0,.5774],[.5774,.5774,.5774],[1,0,0],[.866,.5,0]]};
+ const RES={s:[24,16],p:[36,24],d:[40,26],f:[44,28],h:[36,24]},GEO={};
+ function geo(key,f,res,col){if(GEO[key])return GEO[key];const nu=res[0],nv=res[1],D=[];let mx=1e-6;
+  for(let j=0;j<=nv;j++){const t=Math.PI*j/nv;for(let i=0;i<=nu;i++){const p=2*Math.PI*i/nu,x=Math.sin(t)*Math.cos(p),y=Math.sin(t)*Math.sin(p),z=Math.cos(t),v=f(x,y,z);if(Math.abs(v)>mx)mx=Math.abs(v);D.push(x,y,z,v)}}
+  const P=[],C=[];for(let k=0;k<D.length;k+=4){const r=Math.abs(D[k+3])/mx;P.push(D[k]*r,D[k+1]*r,D[k+2]*r);const c=D[k+3]<0?.45:1;C.push(c,c,c)}
   const I=[];for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=j*(nu+1)+i,b=a+nu+1;I.push(a,b,a+1,b,b+1,a+1)}
-  const g=new TH.BufferGeometry();g.setAttribute("position",new TH.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();return GEO[key]=g}
- const HIB=(x,y,z)=>1+S3*z;/* sp³: lóbulo grande hacia el enlace y uno chico opuesto */
+  const g=new TH.BufferGeometry();g.setAttribute("position",new TH.Float32BufferAttribute(P,3));if(col)g.setAttribute("color",new TH.Float32BufferAttribute(C,3));g.setIndex(I);g.computeVertexNormals();return GEO[key]=g}
+ const HIB=(x,y,z)=>1+S3*z;/* sp³: lóbulo grande hacia el enlace y uno chico opuesto (fase −) */
  function dirs(n){const a=n===3?2*Math.PI/3:Math.acos(-1/3),o=[new TH.Vector3(0,0,1)];if(n===2)o.push(new TH.Vector3(0,0,-1));
   else for(let k=0;k<n-1;k++){const p=n===3?k*Math.PI:k*2*Math.PI/3;o.push(new TH.Vector3(Math.sin(a)*Math.cos(p),Math.sin(a)*Math.sin(p),Math.cos(a)))}return o}
- function rad(o){const g=o.geometry;if(!g.boundingSphere)g.computeBoundingSphere();const b=g.boundingSphere;if(!b)return 0;o.updateMatrix();
-  return b.center.clone().applyMatrix4(o.matrix).length()+b.radius*Math.max(o.scale.x,o.scale.y,o.scale.z)}
+ function rad(o){const g=o.geometry&&o.geometry.attributes.position;if(!g)return 0;o.updateMatrix();const v=new TH.Vector3();let m=0;
+  for(let i=0;i<g.count;i++){v.fromBufferAttribute(g,i).applyMatrix4(o.matrix);m=Math.max(m,v.length())}return m}/* punta real del lóbulo (la caja del glTF engañaba: esfera ×1,73) */
+ function mat0(m,rim,col){const c=m.clone();c.userData=Object.assign({},m.userData);if(rim)c.userData.rim=1;if(col)c.vertexColors=true;c.needsUpdate=true;return c}
  const ST=new Map();
- function armar(root,z){if(root.userData.__fm)return;const d=(window.__DAT||{})[z];if(!d||!d.c)return;
-  const C=cfg(d.c,{}),G={};
+ function armar(root,z){if(root.userData.__fm)return;const d=(window.__DAT||{})[z];if(!d)return;
+  const C=gcfg(z),G={};
   root.traverse(o=>{if(!o.isMesh||!o.geometry||!o.parent)return;const m=/^orbital_?(\d+)([spdf])/i.exec(o.name||"");if(!m||/unido/i.test(o.name))return;
    const k=m[1]+m[2].toLowerCase();(G[k]=G[k]||{n:+m[1],l:m[2].toLowerCase(),L:[]}).L.push(o)});
   const ks=Object.keys(G);if(!ks.length)return;root.userData.__fm=1;
   let nv=0;for(const k of ks)if(G[k].l==="s"||G[k].l==="p")nv=Math.max(nv,G[k].n);
-  const val=[],S={z,val,hy:null,k:0,dom:0};
-  for(const k of ks){const g=G[k],e=C[k];if(!e)continue;const o0=g.L[0],par=o0.parent,mat=o0.material,L=ORB[g.l];let R=0;g.L.forEach(o=>{R=Math.max(R,rad(o))});if(!(R>0))continue;
-   const oc=Math.min(e,L.length);g.L.forEach(o=>par.remove(o));
-   for(let i=0;i<oc;i++){const m=new TH.Mesh(geo(g.l+L[i][0],L[i][1]),mat);m.name="Orbital_"+k+"_"+L[i][0];m.scale.setScalar(R);m.renderOrder=o0.renderOrder;m.userData.R=R;par.add(m);
-    if(g.n===nv&&(g.l==="s"||g.l==="p"))val.push(m)}
-   if(g.n===nv&&(g.l==="p"||(g.l==="s"&&!G[nv+"p"]))){S.hm=mat;S.hr=R;S.hp=par;S.hk=k;S.ho=o0.renderOrder}}
-  S.v=(d.sh&&d.sh.length?d.sh[d.sh.length-1]:0)||0;S.ok=(d.b==="p"||z===1)&&S.hm&&val.length;ST.set(z,S);root.userData.__fmS=S}
- function hibrido(S,n){if(S.dom===n)return;if(S.hy){S.hp.remove(S.hy)}const g=new TH.Group();g.name="Orbital_"+S.hk+"_hib";
-  dirs(n).forEach((v,i)=>{const m=new TH.Mesh(geo("hib",HIB),S.hm);m.name="Orbital_"+S.hk+"_hib"+i;m.scale.setScalar(S.hr);m.renderOrder=S.ho;m.quaternion.setFromUnitVectors(ZA,v);g.add(m)});
+  const val=[],S={z,root,val,hy:null,k:0,dom:0};
+  for(const k of ks){const g=G[k],e=C[k];if(!e)continue;const o0=g.L[0],par=o0.parent,L=ORB[g.l];let R=0;g.L.forEach(o=>{R=Math.max(R,rad(o))});if(!(R>0))continue;
+   const oc=Math.min(e,L.length),m=mat0(o0.material,g.l==="s",g.l!=="s");g.L.forEach(o=>par.remove(o));
+   for(let i=0;i<oc;i++){const me=new TH.Mesh(geo(g.l+L[i][0],L[i][1],RES[g.l],g.l!=="s"),m);me.name="Orbital_"+k+"_"+i;me.scale.setScalar(R);me.renderOrder=o0.renderOrder;me.userData.R=R;par.add(me);
+    if(g.n===nv&&(g.l==="s"||g.l==="p"))val.push(me)}
+   if(g.n===nv&&(g.l==="p"||(g.l==="s"&&!G[nv+"p"]))){S.hm=g.l==="p"?m:mat0(o0.material,0,1);S.hr=R;S.hp=par;S.hk=k;S.ho=o0.renderOrder}}
+  const seq=[];Object.keys(C).sort((p,q)=>p[0]-q[0]||"spdf".indexOf(p[1])-"spdf".indexOf(q[1])).forEach(k=>{for(let j=0;j<C[k];j++)seq.push([+k[0],"spdf".indexOf(k[1]),j])});
+  root.traverse(o=>{const m=/^electron_n(\d+)_(\d+)$/i.exec(o.name||"");if(!m)return;const q=seq[+m[2]-1];if(!q||q[0]!==+m[1]||q[1]===0)return;
+   const t="spdf"[q[1]],R=.15*(.92*q[0]-.1*q[1]),nO=ORB[t].length,sg=q[2]<nO?1:-1,pk=PK[t][q[2]%nO];
+   if(Math.abs(o.position.length()-R)>.004)return;o.position.set(pk[0]*sg*R,pk[1]*sg*R,pk[2]*sg*R)});
+  S.v=(d.sh&&d.sh.length?d.sh[d.sh.length-1]:0)||0;S.ok=!!((d.b==="p"||z===1)&&S.hm&&val.length);ST.set(z,S)}
+ function hibrido(S,n){if(S.dom===n)return;if(S.hy)S.hp.remove(S.hy);const g=new TH.Group();g.name="Orbital_"+S.hk+"_hib";
+  dirs(n).forEach((v,i)=>{const m=new TH.Mesh(geo("hib",HIB,RES.h,true),S.hm);m.name="Orbital_"+S.hk+"_hib"+i;m.scale.setScalar(S.hr);m.renderOrder=S.ho;m.quaternion.setFromUnitVectors(ZA,v);g.add(m)});
   g.scale.setScalar(1e-4);S.hp.add(g);S.hy=g;S.dom=n}
- const need=v=>v===1?1:Math.min(3,Math.max(1,8-v)),w1=new TH.Vector3(),w2=new TH.Vector3();
- let last=performance.now();
- (function tk(now){requestAnimationFrame(tk);now=now||performance.now();const dt=Math.min(.1,(now-last)/1000);last=now;if(!ST.size)return;
-  const U=window.__UNI&&window.__UNI.un,cov=U&&U.t==="cov"&&U.x&&U.y,zx=cov?+String(U.x.id).replace(/\D/g,""):-1,zy=cov?+String(U.y.id).replace(/\D/g,""):-2;
-  for(const S of ST.values()){if(!S.ok)continue;const act=cov&&(S.z===zx||S.z===zy);let tg=0;
-   if(act){const o=S.z===zx?zy:zx,so=ST.get(o),vo=so?so.v:(((window.__DAT||{})[o]||{}).sh||[0]).slice(-1)[0],b=Math.min(need(S.v),need(vo||1)),lp=S.z===1?0:Math.max(0,Math.floor((S.v-b)/2)),n=Math.min(4,1+lp);
-    hibrido(S,n);const root=S.hy.parent;let ra=root;while(ra&&!ra.userData.__fm)ra=ra.parent;ra=ra||root;
-    const A=(S.z===zx?U.x:U.y).p,B=(S.z===zx?U.y:U.x).p;if(A&&B){S.hy.getWorldPosition(w1);w2.copy(B).sub(A);ra.updateWorldMatrix(true,false);
-     const q=new TH.Quaternion();ra.getWorldQuaternion(q);w2.applyQuaternion(q.invert()).normalize();if(w2.lengthSq()>.5){S.hy.quaternion.setFromUnitVectors(ZA,w2);tg=1}}}
+ const need=v=>v===1?1:Math.min(3,Math.max(1,8-v)),w1=new TH.Vector3(),w2=new TH.Vector3(),qq=new TH.Quaternion();
+ function paso(dt){if(!ST.size)return;
+  const U=window.__UNI&&window.__UNI.un,cov=!!(U&&U.t==="cov"&&U.x&&U.y);
+  for(const S of ST.values()){if(!S.ok)continue;const mine=cov&&(S.z===U.x.z||S.z===U.y.z);let tg=0;
+   if(mine){const oz=S.z===U.x.z?U.y.z:U.x.z,so=ST.get(oz),vo=so?so.v:(((window.__DAT||{})[oz]||{}).sh||[0]).slice(-1)[0],b=Math.min(need(S.v),need(vo||1)),lp=S.z===1?0:Math.max(0,Math.floor((S.v-b)/2));
+    hibrido(S,Math.min(4,1+lp));
+    S.root.getWorldPosition(w1);if(so&&so.root)so.root.getWorldPosition(w2);else w2.copy((S.z===U.x.z?U.y:U.x).p);
+    w2.sub(w1);S.hp.updateWorldMatrix(true,false);S.hp.getWorldQuaternion(qq);w2.applyQuaternion(qq.invert());
+    if(w2.lengthSq()>1e-8){w2.normalize();S.hy.quaternion.setFromUnitVectors(ZA,w2);tg=1}}
    S.k+=(tg-S.k)*Math.min(1,dt*7);const k=Math.min(1,Math.max(0,S.k));
    if(S.hy)S.hy.scale.setScalar(Math.max(1e-4,k));
-   for(const m of S.val)m.scale.setScalar(Math.max(1e-4,m.userData.R*(1-k)))}})(performance.now());
+   for(const m of S.val)m.scale.setScalar(Math.max(1e-4,m.userData.R*(1-k)))}}
+ let last=performance.now();
+ (function tk(now){requestAnimationFrame(tk);now=now||performance.now();const dt=Math.min(.1,(now-last)/1000);last=now;paso(dt)})(performance.now());
+ window.__FORMAS={armar,paso,ST,geo,gcfg};
  const hacer=(root,el)=>{try{const mk=el&&el.closest&&el.closest("a-marker"),m=mk&&/^m(\d+)$/.exec(mk.id);if(m)armar(root,+m[1])}catch(e){window.__fmerr=e.message}};
  addEventListener("model-loaded",e=>{const t=e.target;if(!t||!t.hasAttribute||!t.hasAttribute("gltf-model"))return;const r=(e.detail&&e.detail.model)||(t.getObject3D&&t.getObject3D("mesh"));if(r)hacer(r,t)},true);
  const sc=document.querySelector("a-scene");if(sc)sc.addEventListener("loaded",()=>setTimeout(()=>document.querySelectorAll("[gltf-model]").forEach(e=>{const r=e.getObject3D&&e.getObject3D("mesh");if(r)hacer(r,e)}),0));
@@ -679,13 +692,18 @@ const CAPAS=(function(){
   +"float bf="+BURB.centro.toFixed(4)+"+"+(1-BURB.centro).toFixed(4)+"*"+(window.__LOB>=1&&BURB.exp===2?"(max(bt*2.0,0.0001)*max(bt*2.0,0.0001))":"pow(max(bt*2.0,0.0001),"+BURB.exp.toFixed(4)+")")+";"
   +"gl_FragColor.a=min(gl_FragColor.a*bf,max(gl_FragColor.a,"+BURB.tope.toFixed(4)+"));"
   +"gl_FragColor.rgb+=diffuseColor.rgb*smoothstep(0.5,1.0,bt)*"+BURB.brillo.toFixed(4)+";}}";
+  const BURB_FS_S="{float bl=length(vBubN);if(bl>0.0001){float bc=clamp(abs(dot(vBubN/bl,normalize(-vBubP))),0.0,1.0);float bt=acos(bc)*0.63662;float bq=bt*bt;bq=bq*bq;bq=bq*bq*bt*bt;gl_FragColor.a=min(gl_FragColor.a*(0.01+40.0*bq),0.55);gl_FragColor.rgb+=diffuseColor.rgb*smoothstep(0.7,1.0,bt)*0.7;}}";
+  function bubOBCs(sh){const A="#include <begin_vertex>",B="#include <tonemapping_fragment>";
+   if(sh.vertexShader.indexOf(A)<0||sh.fragmentShader.indexOf(B)<0)return;
+   sh.vertexShader="varying vec3 vBubN;\nvarying vec3 vBubP;\n"+sh.vertexShader.replace(A,A+"\n"+BURB_VS);
+   sh.fragmentShader="varying vec3 vBubN;\nvarying vec3 vBubP;\n"+sh.fragmentShader.replace(B,BURB_FS_S+"\n"+B)}
  function bubOBC(sh){const A="#include <begin_vertex>",B="#include <tonemapping_fragment>";
   if(sh.vertexShader.indexOf(A)<0||sh.fragmentShader.indexOf(B)<0)return;
   sh.vertexShader="varying vec3 vBubN;\nvarying vec3 vBubP;\n"+sh.vertexShader.replace(A,A+"\n"+BURB_VS);
   sh.fragmentShader="varying vec3 vBubN;\nvarying vec3 vBubP;\n"+sh.fragmentShader.replace(B,BURB_FS+"\n"+B)}
  /* un material clonado (al atenuar) pierde el onBeforeCompile: por eso se reaplica en cada pasada y se reconoce por la función, no por una marca en userData */
- function burbuja(m){if(!m||m.isShaderMaterial||m.colorWrite===false||m.onBeforeCompile===bubOBC)return;
-  m.onBeforeCompile=bubOBC;m.customProgramCacheKey=()=>"burbuja2";m.needsUpdate=true}
+ function burbuja(m){const R=m&&m.userData&&m.userData.rim,F=R?bubOBCs:bubOBC;if(!m||m.isShaderMaterial||m.colorWrite===false||m.onBeforeCompile===F)return;
+  m.onBeforeCompile=F;m.customProgramCacheKey=R?()=>"burbuja2s":()=>"burbuja2";m.needsUpdate=true}
  function esOcl(o){for(let x=o,i=0;x&&i<3;x=x.parent,i++){if(/oclu|occl|^esfera/i.test(x.name||""))return true}return false}
  function aplicarModelo(root,S){if(!S||!S.est){const z=zDe(root);S=z==null?cur:estDe(z)}const E=S.est,N=S.niv,A=S.atenuar;root.traverse(o=>{if(!o.isMesh)return;const u=o.userData;
   if(u.__cat===undefined){u.__cat=categoria(o);u.__niv=nivel(o)}const k=u.__cat;if(!k)return;
