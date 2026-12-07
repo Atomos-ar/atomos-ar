@@ -223,12 +223,12 @@ if(sc)sc.addEventListener("loaded",()=>setTimeout(()=>document.querySelectorAll(
 </script>
 <script>
 /* ---------- Formas reales (v2): cada átomo toma la forma de SUS orbitales ----------
-   · s = esfera, pero se dibuja como burbuja de jabón (solo el borde se ve) para que las capas s ya no tapen todo el átomo.
+   · s = esfera con el efecto burbuja de siempre, pero a la mitad de opacidad para que no tape el resto.
    · p = dos lóbulos esféricos por eje; d = trébol de 4 lóbulos y dz² (2 lóbulos + anillo); f = 8 lóbulos. Mallas lisas (no facetadas).
    · Fase de la onda: la parte "+" de cada lóbulo va con el color de la capa y la parte "−" con el mismo color más oscuro (como en los libros).
    · Solo se dibujan los orbitales OCUPADOS según la configuración electrónica (regla de Hund): B un p, C dos, N tres, O...
    · Los electrones se acomodan sobre las puntas de esos lóbulos (los .glb los traían sobre ejes girados al azar).
-   · Todos los subniveles de un átomo comparten los mismos ejes x, y, z. El tamaño de cada subnivel es el del modelo original.
+   · Todos los subniveles de un átomo comparten los mismos ejes, algo inclinados para que no queden alineados con la pantalla. El tamaño de cada subnivel es el del modelo original.
    · Unión covalente de dos marcadores (bloque p y H): los lóbulos de valencia se hibridan, uno por enlace/par libre, con los ángulos VSEPR, y uno apunta al vecino.
    ?formas=0 lo apaga. */
 (function(){
@@ -245,10 +245,10 @@ if(sc)sc.addEventListener("loaded",()=>setTimeout(()=>document.querySelectorAll(
  const Q2=Math.SQRT1_2,PK={/* dirección de la punta de cada lóbulo, mismo orden que ORB */
   p:[[1,0,0],[0,1,0],[0,0,1]],d:[[0,0,1],[Q2,0,Q2],[0,Q2,Q2],[Q2,Q2,0],[1,0,0]],
   f:[[0,0,1],[.5158,0,.8567],[0,.5158,.8567],[.8165,0,.5774],[.5774,.5774,.5774],[1,0,0],[.866,.5,0]]};
- const RES={s:[24,16],p:[36,24],d:[40,26],f:[44,28],h:[36,24]},GEO={};
+ const RES={s:[64,40],p:[44,30],d:[40,26],f:[44,28],h:[40,28]},GEO={};
  function geo(key,f,res,col){if(GEO[key])return GEO[key];const nu=res[0],nv=res[1],D=[];let mx=1e-6;
   for(let j=0;j<=nv;j++){const t=Math.PI*j/nv;for(let i=0;i<=nu;i++){const p=2*Math.PI*i/nu,x=Math.sin(t)*Math.cos(p),y=Math.sin(t)*Math.sin(p),z=Math.cos(t),v=f(x,y,z);if(Math.abs(v)>mx)mx=Math.abs(v);D.push(x,y,z,v)}}
-  const P=[],C=[];for(let k=0;k<D.length;k+=4){const r=Math.abs(D[k+3])/mx;P.push(D[k]*r,D[k+1]*r,D[k+2]*r);const c=D[k+3]<0?.45:1;C.push(c,c,c)}
+  const P=[],C=[];for(let k=0;k<D.length;k+=4){const r=Math.abs(D[k+3])/mx;P.push(D[k]*r,D[k+1]*r,D[k+2]*r);const c=D[k+3]<0?.72:1;C.push(c,c,c)}
   const I=[];for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=j*(nu+1)+i,b=a+nu+1;I.push(a,b,a+1,b,b+1,a+1)}
   const g=new TH.BufferGeometry();g.setAttribute("position",new TH.Float32BufferAttribute(P,3));if(col)g.setAttribute("color",new TH.Float32BufferAttribute(C,3));g.setIndex(I);g.computeVertexNormals();return GEO[key]=g}
  const HIB=(x,y,z)=>1+S3*z;/* sp³: lóbulo grande hacia el enlace y uno chico opuesto (fase −) */
@@ -256,8 +256,8 @@ if(sc)sc.addEventListener("loaded",()=>setTimeout(()=>document.querySelectorAll(
   else for(let k=0;k<n-1;k++){const p=n===3?k*Math.PI:k*2*Math.PI/3;o.push(new TH.Vector3(Math.sin(a)*Math.cos(p),Math.sin(a)*Math.sin(p),Math.cos(a)))}return o}
  function rad(o){const g=o.geometry&&o.geometry.attributes.position;if(!g)return 0;o.updateMatrix();const v=new TH.Vector3();let m=0;
   for(let i=0;i<g.count;i++){v.fromBufferAttribute(g,i).applyMatrix4(o.matrix);m=Math.max(m,v.length())}return m}/* punta real del lóbulo (la caja del glTF engañaba: esfera ×1,73) */
- function mat0(m,rim,col){const c=m.clone();c.userData=Object.assign({},m.userData);if(rim)c.userData.rim=1;if(col)c.vertexColors=true;c.needsUpdate=true;return c}
- const ST=new Map();
+ function mat0(m,rim,col){const c=m.clone();c.userData=Object.assign({},m.userData);if(rim)c.opacity=m.opacity*.5;if(col)c.vertexColors=true;c.needsUpdate=true;return c}
+ const ST=new Map(),Q0=new TH.Quaternion().setFromEuler(new TH.Euler(.62,.5,.3)),pv=new TH.Vector3();
  function armar(root,z){if(root.userData.__fm)return;const d=(window.__DAT||{})[z];if(!d)return;
   const C=gcfg(z),G={};
   root.traverse(o=>{if(!o.isMesh||!o.geometry||!o.parent)return;const m=/^orbital_?(\d+)([spdf])/i.exec(o.name||"");if(!m||/unido/i.test(o.name))return;
@@ -267,13 +267,13 @@ if(sc)sc.addEventListener("loaded",()=>setTimeout(()=>document.querySelectorAll(
   const val=[],S={z,root,val,hy:null,k:0,dom:0};
   for(const k of ks){const g=G[k],e=C[k];if(!e)continue;const o0=g.L[0],par=o0.parent,L=ORB[g.l];let R=0;g.L.forEach(o=>{R=Math.max(R,rad(o))});if(!(R>0))continue;
    const oc=Math.min(e,L.length),m=mat0(o0.material,g.l==="s",g.l!=="s");g.L.forEach(o=>par.remove(o));
-   for(let i=0;i<oc;i++){const me=new TH.Mesh(geo(g.l+L[i][0],L[i][1],RES[g.l],g.l!=="s"),m);me.name="Orbital_"+k+"_"+i;me.scale.setScalar(R);me.renderOrder=o0.renderOrder;me.userData.R=R;par.add(me);
+   for(let i=0;i<oc;i++){const me=new TH.Mesh(geo(g.l+L[i][0],L[i][1],RES[g.l],g.l!=="s"),m);me.name="Orbital_"+k+"_"+i;me.scale.setScalar(R);me.quaternion.copy(Q0);me.renderOrder=o0.renderOrder;me.userData.R=R;par.add(me);
     if(g.n===nv&&(g.l==="s"||g.l==="p"))val.push(me)}
    if(g.n===nv&&(g.l==="p"||(g.l==="s"&&!G[nv+"p"]))){S.hm=g.l==="p"?m:mat0(o0.material,0,1);S.hr=R;S.hp=par;S.hk=k;S.ho=o0.renderOrder}}
   const seq=[];Object.keys(C).sort((p,q)=>p[0]-q[0]||"spdf".indexOf(p[1])-"spdf".indexOf(q[1])).forEach(k=>{for(let j=0;j<C[k];j++)seq.push([+k[0],"spdf".indexOf(k[1]),j])});
   root.traverse(o=>{const m=/^electron_n(\d+)_(\d+)$/i.exec(o.name||"");if(!m)return;const q=seq[+m[2]-1];if(!q||q[0]!==+m[1]||q[1]===0)return;
    const t="spdf"[q[1]],R=.15*(.92*q[0]-.1*q[1]),nO=ORB[t].length,sg=q[2]<nO?1:-1,pk=PK[t][q[2]%nO];
-   if(Math.abs(o.position.length()-R)>.004)return;o.position.set(pk[0]*sg*R,pk[1]*sg*R,pk[2]*sg*R)});
+   if(Math.abs(o.position.length()-R)>.004)return;o.position.copy(pv.set(pk[0]*sg*R,pk[1]*sg*R,pk[2]*sg*R).applyQuaternion(Q0))});
   S.v=(d.sh&&d.sh.length?d.sh[d.sh.length-1]:0)||0;S.ok=!!((d.b==="p"||z===1)&&S.hm&&val.length);ST.set(z,S)}
  function hibrido(S,n){if(S.dom===n)return;if(S.hy)S.hp.remove(S.hy);const g=new TH.Group();g.name="Orbital_"+S.hk+"_hib";
   dirs(n).forEach((v,i)=>{const m=new TH.Mesh(geo("hib",HIB,RES.h,true),S.hm);m.name="Orbital_"+S.hk+"_hib"+i;m.scale.setScalar(S.hr);m.renderOrder=S.ho;m.quaternion.setFromUnitVectors(ZA,v);g.add(m)});
@@ -692,18 +692,13 @@ const CAPAS=(function(){
   +"float bf="+BURB.centro.toFixed(4)+"+"+(1-BURB.centro).toFixed(4)+"*"+(window.__LOB>=1&&BURB.exp===2?"(max(bt*2.0,0.0001)*max(bt*2.0,0.0001))":"pow(max(bt*2.0,0.0001),"+BURB.exp.toFixed(4)+")")+";"
   +"gl_FragColor.a=min(gl_FragColor.a*bf,max(gl_FragColor.a,"+BURB.tope.toFixed(4)+"));"
   +"gl_FragColor.rgb+=diffuseColor.rgb*smoothstep(0.5,1.0,bt)*"+BURB.brillo.toFixed(4)+";}}";
-  const BURB_FS_S="{float bl=length(vBubN);if(bl>0.0001){float bc=clamp(abs(dot(vBubN/bl,normalize(-vBubP))),0.0,1.0);float bt=acos(bc)*0.63662;float bq=bt*bt;bq=bq*bq;bq=bq*bq*bt*bt;gl_FragColor.a=min(gl_FragColor.a*(0.01+40.0*bq),0.55);gl_FragColor.rgb+=diffuseColor.rgb*smoothstep(0.7,1.0,bt)*0.7;}}";
-  function bubOBCs(sh){const A="#include <begin_vertex>",B="#include <tonemapping_fragment>";
-   if(sh.vertexShader.indexOf(A)<0||sh.fragmentShader.indexOf(B)<0)return;
-   sh.vertexShader="varying vec3 vBubN;\nvarying vec3 vBubP;\n"+sh.vertexShader.replace(A,A+"\n"+BURB_VS);
-   sh.fragmentShader="varying vec3 vBubN;\nvarying vec3 vBubP;\n"+sh.fragmentShader.replace(B,BURB_FS_S+"\n"+B)}
  function bubOBC(sh){const A="#include <begin_vertex>",B="#include <tonemapping_fragment>";
   if(sh.vertexShader.indexOf(A)<0||sh.fragmentShader.indexOf(B)<0)return;
   sh.vertexShader="varying vec3 vBubN;\nvarying vec3 vBubP;\n"+sh.vertexShader.replace(A,A+"\n"+BURB_VS);
   sh.fragmentShader="varying vec3 vBubN;\nvarying vec3 vBubP;\n"+sh.fragmentShader.replace(B,BURB_FS+"\n"+B)}
  /* un material clonado (al atenuar) pierde el onBeforeCompile: por eso se reaplica en cada pasada y se reconoce por la función, no por una marca en userData */
- function burbuja(m){const R=m&&m.userData&&m.userData.rim,F=R?bubOBCs:bubOBC;if(!m||m.isShaderMaterial||m.colorWrite===false||m.onBeforeCompile===F)return;
-  m.onBeforeCompile=F;m.customProgramCacheKey=R?()=>"burbuja2s":()=>"burbuja2";m.needsUpdate=true}
+ function burbuja(m){if(!m||m.isShaderMaterial||m.colorWrite===false||m.onBeforeCompile===bubOBC)return;
+  m.onBeforeCompile=bubOBC;m.customProgramCacheKey=()=>"burbuja2";m.needsUpdate=true}
  function esOcl(o){for(let x=o,i=0;x&&i<3;x=x.parent,i++){if(/oclu|occl|^esfera/i.test(x.name||""))return true}return false}
  function aplicarModelo(root,S){if(!S||!S.est){const z=zDe(root);S=z==null?cur:estDe(z)}const E=S.est,N=S.niv,A=S.atenuar;root.traverse(o=>{if(!o.isMesh)return;const u=o.userData;
   if(u.__cat===undefined){u.__cat=categoria(o);u.__niv=nivel(o)}const k=u.__cat;if(!k)return;
