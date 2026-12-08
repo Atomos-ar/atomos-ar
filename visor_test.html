@@ -263,15 +263,15 @@ if(sc)sc.addEventListener("loaded",()=>setTimeout(()=>document.querySelectorAll(
  const Y=V(),X=V();Y.set(0,1,0);X.set(1,0,0);
  const N_=40,M_=24,idx=[];for(let i=0;i<N_;i++)for(let j=0;j<M_;j++){const a=i*M_+j,b=i*M_+(j+1)%M_,c=(i+1)*M_+j,d=(i+1)*M_+(j+1)%M_;idx.push(a,c,b,b,c,d)}
  /* nube lisa entre dos esferas (centros c1,c2; radios r1,r2): superficie de revolución con unión suave (log-suma-exp) */
- function nube(color){const g=new TH.BufferGeometry();g.setAttribute("position",new TH.BufferAttribute(new Float32Array((N_+1)*M_*3),3));g.setIndex(idx);
-  const m=new TH.Mesh(g,new TH.MeshBasicMaterial({color,transparent:true,opacity:0,depthWrite:false,side:TH.DoubleSide,blending:TH.AdditiveBlending}));m.frustumCulled=false;m.renderOrder=5;m.visible=false;return m}
+ function nube(){const g=new TH.BufferGeometry();g.setAttribute("position",new TH.BufferAttribute(new Float32Array((N_+1)*M_*3),3));g.setAttribute("color",new TH.BufferAttribute(new Float32Array((N_+1)*M_*3),3));g.setIndex(idx);
+  const m=new TH.Mesh(g,new TH.MeshStandardMaterial({vertexColors:true,transparent:true,opacity:0,roughness:.55,metalness:0,depthWrite:false,side:TH.DoubleSide}));m.frustumCulled=false;m.renderOrder=5;m.visible=false;return m}
  const dv=V();
- function forma(m,c1,c2,r1,r2,op){dv.subVectors(c2,c1);const d=dv.length();if(d<1e-6)dv.set(0,1,0);else dv.multiplyScalar(1/d);
-  const k=Math.max(.2*Math.min(r1,r2),1e-4),s0=Math.min(-r1,d-r2),s1=Math.max(r1,d+r2),P=m.geometry.attributes.position.array;
+ function forma(m,c1,c2,r1,r2,op,cA,cB){dv.subVectors(c2,c1);const d=dv.length();if(d<1e-6)dv.set(0,1,0);else dv.multiplyScalar(1/d);
+  const k=Math.max(.2*Math.min(r1,r2),1e-4),s0=Math.min(-r1,d-r2),s1=Math.max(r1,d+r2),P=m.geometry.attributes.position.array,C=m.geometry.attributes.color.array;
   for(let i=0;i<=N_;i++){const s=s0+(s1-s0)*i/N_,q1=Math.sqrt(Math.max(0,r1*r1-s*s)),q2=Math.sqrt(Math.max(0,r2*r2-(s-d)*(s-d))),
-    rho=Math.max(0,k*Math.log(Math.exp(q1/k)+Math.exp(q2/k)-1));
-   for(let j=0;j<M_;j++){const a=6.283185307*j/M_,o=(i*M_+j)*3;P[o]=rho*Math.cos(a);P[o+1]=s;P[o+2]=rho*Math.sin(a)}}
-  m.geometry.attributes.position.needsUpdate=true;m.position.copy(c1);m.quaternion.setFromUnitVectors(Y,dv);m.material.opacity=op;m.visible=op>.01}
+    rho=Math.max(0,k*Math.log(Math.exp(q1/k)+Math.exp(q2/k)-1)),w=sm((s-d/2)/(r1+r2)+.5);
+   for(let j=0;j<M_;j++){const a=6.283185307*j/M_,o=(i*M_+j)*3;P[o]=rho*Math.cos(a);P[o+1]=s;P[o+2]=rho*Math.sin(a);C[o]=cA.r+(cB.r-cA.r)*w;C[o+1]=cA.g+(cB.g-cA.g)*w;C[o+2]=cA.b+(cB.b-cA.b)*w}}
+  m.geometry.attributes.position.needsUpdate=m.geometry.attributes.color.needsUpdate=true;m.geometry.computeVertexNormals();m.position.copy(c1);m.quaternion.setFromUnitVectors(Y,dv);m.material.opacity=op;m.visible=op>.01}
  const REC={};
  function rec(z){if(REC[z]!==undefined)return REC[z];const m=document.getElementById("m"+z),w=m&&m.querySelector(":scope > a-entity"),inner=w&&w.querySelector("[gltf-model]");
   return REC[z]=m&&w&&inner?{z,o:m.object3D,w,wo:w.object3D,inner,root:null,a:null}:null}
@@ -284,7 +284,8 @@ if(sc)sc.addEventListener("loaded",()=>setTimeout(()=>document.querySelectorAll(
   el.sort((a,b)=>a[0]-b[0]);const pe=d.b==="p"?el.slice(2).map(x=>x[1]):[],E0=pe[0]||(el[0]&&el[0][1]);
   const ms=[...(d.ce||"").matchAll(/(\d)p([⁰¹²³⁴⁵⁶⁷⁸⁹]+)/g)].pop(),e=ms?[...ms[2]].reduce((s,c)=>s*10+SP.indexOf(c),0):0;
   const L=[];for(let i=0;i<Math.min(3,pe.length);i++)L[i]=pe[i].position.clone().normalize();
-  r.a={hid,dim:[...dm],L:null,R:E0?E0.position.length():.14};
+  const cs={};root.traverse(o=>{const m=/^orbital_?(\d+)([sp])/i.exec(o.name||"");if(m&&+m[1]===nv&&o.isMesh&&!cs[m[2]]){const x=[].concat(o.material)[0];if(x&&x.color)cs[m[2]]=x.color.clone()}});
+  r.a={hid,dim:[...dm],L:null,R:E0?E0.position.length():.14,col:(d.b==="p"?cs.p:cs.s)||cs.p||cs.s||new TH.Color(.55,.62,.75)};
   if(L.length&&e>0&&e<6){r.a.un=e<=3?[...Array(e).keys()]:Array.from({length:6-e},(_,k)=>e-3+k);
    if(L.length===1)L.push((Math.abs(L[0].x)<.9?X:Y).clone().cross(L[0]).normalize());
    if(L.length===2)L.push(L[0].clone().cross(L[1]).normalize());r.a.L=L}
@@ -301,8 +302,8 @@ if(sc)sc.addEventListener("loaded",()=>setTimeout(()=>document.querySelectorAll(
  let S=null;
  function nuevo(un,key,now){const A=rec(un.x.z),B=rec(un.y.z);if(!A||!B||!info(A)||!info(B))return null;
   const an=analiza(A.z,B.z),G=new TH.Group();A.o.add(G);
-  const ln=new TH.Line(new TH.BufferGeometry().setAttribute("position",new TH.BufferAttribute(new Float32Array(6),3)),new TH.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.4,depthTest:false}));ln.frustumCulled=false;ln.renderOrder=6;
-  const s={key,t0:now,seen:now,A,B,an,G,ln,sg:nube(0x19e6ff),pi:[nube(0xb06bff),nube(0xb06bff),nube(0xb06bff),nube(0xb06bff)]};
+  const ln=new TH.Line(new TH.BufferGeometry().setAttribute("position",new TH.BufferAttribute(new Float32Array(6),3)),new TH.LineBasicMaterial({color:0x9aa4b2,transparent:true,opacity:.35,depthTest:false}));ln.frustumCulled=false;ln.renderOrder=6;
+  const s={key,t0:now,seen:now,A,B,an,G,ln,sg:nube(),pi:[nube(),nube(),nube(),nube()]};
   [s.ln,s.sg,...s.pi].forEach(m=>G.add(m));return s}
  function fin(){const s=S;S=null;if(!s)return;
   for(const r of[s.A,s.B]){r.wo.position.x=0;r.wo.position.z=0;if(r.root){r.root.quaternion.identity();r.a.hid.forEach(o=>o.visible=true);r.a.dim.forEach(m=>m.opacity=m.userData.__o);try{CAPAS.aplicarModelo(r.root)}catch(e){}}}
@@ -324,15 +325,15 @@ if(sc)sc.addEventListener("loaded",()=>setTimeout(()=>document.querySelectorAll(
   ax.subVectors(pb,pa);const len=ax.length();if(len<1e-4)return;ax.multiplyScalar(1/len);nax.copy(ax).negate();
   /* marco del enlace: n1 a 90° del eje (queda fijo respecto del marcador y gira despacio alrededor del eje), n2 a 90° de ambos */
   n1.crossVectors(Y,ax);if(n1.lengthSq()<.04)n1.crossVectors(X,ax);n1.normalize().applyAxisAngle(ax,RM?0:T*.45);n2.crossVectors(ax,n1).normalize();
-  for(const r of[A,B]){r.a.hid.forEach(o=>o.visible=false);r.a.dim.forEach(m=>m.opacity=m.userData.__o*.28)}
+  for(const r of[A,B]){r.a.hid.forEach(o=>o.visible=false);r.a.dim.forEach(m=>m.opacity=m.userData.__o*.1)}
   orienta(A,ax,n1,p,bo,A);orienta(B,nax,n1,p,bo,A);
   const rs=r=>sv.setFromMatrixScale(r.root.matrixWorld).x/sA,RA=A.a.R*rs(A),RB=B.a.R*rs(B),sA_=!!A.a.L,sB_=!!B.a.L;
   /* σ: el lóbulo p (esfera de diámetro R apoyada en el núcleo) o la esfera s (radio R) de cada átomo, fundidos sobre el eje */
   c1.copy(pa).addScaledVector(ax,sA_?RA/2:0);c2.copy(pb).addScaledVector(ax,sB_?-RB/2:0);
-  const o=.6*sm(p*1.5);forma(S.sg,c1,c2,sA_?RA/2:RA,sB_?RB/2:RB,o);
+  const o=.5*sm(T*3);forma(S.sg,c1,c2,sA_?RA/2:RA,sB_?RB/2:RB,o,A.a.col,B.a.col);
   /* π: los lóbulos p paralelos (a 90° del eje), uno a cada lado del eje, fundidos de costado */
   for(let k=0;k<2;k++)for(let g=0;g<2;g++){const m=S.pi[k*2+g];if(k>=bo-1||!sA_||!sB_){m.visible=false;continue}
-   const d=k?n2:n1,sg=g?-1:1;c1.copy(pa).addScaledVector(d,sg*RA/2);c2.copy(pb).addScaledVector(d,sg*RB/2);forma(m,c1,c2,RA/2,RB/2,.5*sm(p*1.5))}
+   const d=k?n2:n1,sg=g?-1:1;c1.copy(pa).addScaledVector(d,sg*RA/2);c2.copy(pb).addScaledVector(d,sg*RB/2);forma(m,c1,c2,RA/2,RB/2,.45*sm(T*3),A.a.col,B.a.col)}
   const P=S.ln.geometry.attributes.position.array;P[0]=pa.x;P[1]=pa.y;P[2]=pa.z;P[3]=pb.x;P[4]=pb.y;P[5]=pb.z;S.ln.geometry.attributes.position.needsUpdate=true}
  function tick(now){const un=window.__UNI&&window.__UNI.un,ok=un&&un.t==="cov"&&un.x&&un.y;
   if(!ok){if(S&&now-S.seen>300)fin();return}
