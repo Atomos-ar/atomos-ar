@@ -223,7 +223,7 @@ if(sc)sc.addEventListener("loaded",()=>setTimeout(()=>document.querySelectorAll(
 </script>
 <script>
 /* ---------- Formas reales (v2): cada átomo toma la forma de SUS orbitales ----------
-   · s = esfera con el efecto burbuja de siempre, pero a la mitad de opacidad para que no tape el resto.
+   · s = esfera con el efecto burbuja de siempre, algo más transparente (×0,62) para que no tape el resto.
    · p = dos lóbulos esféricos por eje; d = trébol de 4 lóbulos y dz² (2 lóbulos + anillo); f = 8 lóbulos. Mallas lisas (no facetadas).
    · Fase de la onda: la parte "+" de cada lóbulo va con el color de la capa y la parte "−" con el mismo color más oscuro (como en los libros).
    · Solo se dibujan los orbitales OCUPADOS según la configuración electrónica (regla de Hund): B un p, C dos, N tres, O...
@@ -248,7 +248,7 @@ if(sc)sc.addEventListener("loaded",()=>setTimeout(()=>document.querySelectorAll(
  const RES={s:[64,40],p:[44,30],d:[40,26],f:[44,28],h:[40,28]},GEO={};
  function geo(key,f,res,col){if(GEO[key])return GEO[key];const nu=res[0],nv=res[1],D=[];let mx=1e-6;
   for(let j=0;j<=nv;j++){const t=Math.PI*j/nv;for(let i=0;i<=nu;i++){const p=2*Math.PI*i/nu,x=Math.sin(t)*Math.cos(p),y=Math.sin(t)*Math.sin(p),z=Math.cos(t),v=f(x,y,z);if(Math.abs(v)>mx)mx=Math.abs(v);D.push(x,y,z,v)}}
-  const P=[],C=[];for(let k=0;k<D.length;k+=4){const r=Math.abs(D[k+3])/mx;P.push(D[k]*r,D[k+1]*r,D[k+2]*r);const c=D[k+3]<0?.72:1;C.push(c,c,c)}
+  const P=[],C=[];for(let k=0;k<D.length;k+=4){const r=Math.abs(D[k+3])/mx;P.push(D[k]*r,D[k+1]*r,D[k+2]*r);const c=D[k+3]<0?.62:1;C.push(c,c,c)}
   const I=[];for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=j*(nu+1)+i,b=a+nu+1;I.push(a,b,a+1,b,b+1,a+1)}
   const g=new TH.BufferGeometry();g.setAttribute("position",new TH.Float32BufferAttribute(P,3));if(col)g.setAttribute("color",new TH.Float32BufferAttribute(C,3));g.setIndex(I);g.computeVertexNormals();return GEO[key]=g}
  const HIB=(x,y,z)=>1+S3*z;/* sp³: lóbulo grande hacia el enlace y uno chico opuesto (fase −) */
@@ -256,7 +256,13 @@ if(sc)sc.addEventListener("loaded",()=>setTimeout(()=>document.querySelectorAll(
   else for(let k=0;k<n-1;k++){const p=n===3?k*Math.PI:k*2*Math.PI/3;o.push(new TH.Vector3(Math.sin(a)*Math.cos(p),Math.sin(a)*Math.sin(p),Math.cos(a)))}return o}
  function rad(o){const g=o.geometry&&o.geometry.attributes.position;if(!g)return 0;o.updateMatrix();const v=new TH.Vector3();let m=0;
   for(let i=0;i<g.count;i++){v.fromBufferAttribute(g,i).applyMatrix4(o.matrix);m=Math.max(m,v.length())}return m}/* punta real del lóbulo (la caja del glTF engañaba: esfera ×1,73) */
- function mat0(m,rim,col){const c=m.clone();c.userData=Object.assign({},m.userData);if(rim)c.opacity=m.opacity*.5;if(col)c.vertexColors=true;c.needsUpdate=true;return c}
+ function vivo(c){/* más saturación y brillo: s×1,3+0,12 y valor al máximo (el HSV del generador llega a pasteles) */
+  const r=c.r,g=c.g,b=c.b,mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;let h=0;
+  if(d>1e-6){h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;h=(h<0?h+6:h)}
+  const s=Math.min(1,(mx?d/mx:0)*1.3+.12),i=Math.floor(h),f=h-i,p=1-s,q=1-s*f,t=1-s*(1-f);
+  const o=[[1,t,p],[q,1,p],[p,1,t],[p,q,1],[t,p,1],[1,p,q]][i%6];c.setRGB(o[0],o[1],o[2])}
+ function mat0(m,rim,col){const c=m.clone();c.userData=Object.assign({},m.userData);vivo(c.color);if(c.emissive)c.emissive.copy(c.color).multiplyScalar(.42);
+  c.opacity=rim?m.opacity*.62:Math.min(1,m.opacity*1.2);if(col)c.vertexColors=true;c.needsUpdate=true;return c}
  const ST=new Map(),Q0=new TH.Quaternion().setFromEuler(new TH.Euler(.62,.5,.3)),pv=new TH.Vector3();
  function armar(root,z){if(root.userData.__fm)return;const d=(window.__DAT||{})[z];if(!d)return;
   const C=gcfg(z),G={};
