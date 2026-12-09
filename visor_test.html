@@ -284,13 +284,13 @@ if(sc)sc.addEventListener("loaded",()=>setTimeout(()=>document.querySelectorAll(
   el.sort((a,b)=>a[0]-b[0]);const pe=d.b==="p"?el.slice(2).map(x=>x[1]):[],E0=pe[0]||(el[0]&&el[0][1]);
   const ms=[...(d.ce||"").matchAll(/(\d)p([⁰¹²³⁴⁵⁶⁷⁸⁹]+)/g)].pop(),e=ms?[...ms[2]].reduce((s,c)=>s*10+SP.indexOf(c),0):0;
   const L=[];for(let i=0;i<Math.min(3,pe.length);i++)L[i]=pe[i].position.clone().normalize();
-  const cs={};root.traverse(o=>{const m=/^orbital_?(\d+)([sp])/i.exec(o.name||"");if(m&&+m[1]===nv&&o.isMesh&&!cs[m[2]]){const x=[].concat(o.material)[0];if(x&&x.color)cs[m[2]]=x.color.clone()}});
-  r.a={hid,dim:[...dm],L:null,R:E0?E0.position.length():.14,col:(d.b==="p"?cs.p:cs.s)||cs.p||cs.s||new TH.Color(.55,.62,.75)};
+  const cs={};root.traverse(o=>{const m=/^orbital_?(\d+)([sp])/i.exec(o.name||"");if(m&&+m[1]===nv&&o.isMesh&&!cs[m[2]]){const x=[].concat(o.material)[0];if(x&&x.color)cs[m[2]]={c:x.color.clone(),r:x.roughness==null?.6:x.roughness,m:x.metalness||0,o:x.userData.__o==null?x.opacity:x.userData.__o}}});
+  r.a={hid,dim:[...dm],L:null,R:E0?E0.position.length():.14,mt:(d.b==="p"?cs.p:cs.s)||cs.p||cs.s||{c:new TH.Color(.55,.62,.75),r:.6,m:0,o:.4}};r.a.col=r.a.mt.c;
   if(L.length&&e>0&&e<6){r.a.un=e<=3?[...Array(e).keys()]:Array.from({length:6-e},(_,k)=>e-3+k);
    if(L.length===1)L.push((Math.abs(L[0].x)<.9?X:Y).clone().cross(L[0]).normalize());
    if(L.length===2)L.push(L[0].clone().cross(L[1]).normalize());r.a.L=L}
   return true}
- const inv=new TH.Matrix4(),m1=new TH.Matrix4(),m2=new TH.Matrix4(),sv=V(),pa=V(),pb=V(),ux=V(),tw=V(),ax=V(),nax=V(),n1=V(),n2=V(),c1=V(),c2=V(),
+ const mid=V(),cu=V(),cr=V(),inv=new TH.Matrix4(),m1=new TH.Matrix4(),m2=new TH.Matrix4(),sv=V(),pa=V(),pb=V(),ux=V(),tw=V(),ax=V(),nax=V(),n1=V(),n2=V(),c1=V(),c2=V(),
   qw=new TH.Quaternion(),qp=new TH.Quaternion(),qr=new TH.Quaternion(),Q0=new TH.Quaternion();
  /* gira el átomo con ángulos exactos: su lóbulo semilleno t0 sobre el eje (mirando al otro átomo) y el siguiente sobre n1 (a 90°) */
  function orienta(r,t0,t1,e,b,A){const a=r.a;if(!a.L){r.root.quaternion.identity();return}
@@ -303,11 +303,12 @@ if(sc)sc.addEventListener("loaded",()=>setTimeout(()=>document.querySelectorAll(
  function nuevo(un,key,now){const A=rec(un.x.z),B=rec(un.y.z);if(!A||!B||!info(A)||!info(B))return null;
   const an=analiza(A.z,B.z),G=new TH.Group();A.o.add(G);
   const ln=new TH.Line(new TH.BufferGeometry().setAttribute("position",new TH.BufferAttribute(new Float32Array(6),3)),new TH.LineBasicMaterial({color:0x9aa4b2,transparent:true,opacity:.35,depthTest:false}));ln.frustumCulled=false;ln.renderOrder=6;
-  const s={key,t0:now,seen:now,A,B,an,G,ln,sg:nube(),pi:[nube(),nube(),nube(),nube()]};
-  [s.ln,s.sg,...s.pi].forEach(m=>G.add(m));return s}
+  const s={key,t0:now,seen:now,A,B,an,G,ln,sg:nube(),pi:[nube(),nube(),nube(),nube()],Uq:new TH.Quaternion(),tc:0,ob:cl(Math.max(A.a.mt.o,B.a.mt.o)*1.5+.12,.4,.7)};
+  [s.sg,...s.pi].forEach(m=>{m.material.roughness=A.a.mt.r;m.material.metalness=A.a.mt.m});
+  [s.ln,s.sg,...s.pi].forEach(m=>G.add(m));document.body.style.touchAction="none";return s}
  function fin(){const s=S;S=null;if(!s)return;
-  for(const r of[s.A,s.B]){r.wo.position.x=0;r.wo.position.z=0;if(r.root){r.root.quaternion.identity();r.a.hid.forEach(o=>o.visible=true);r.a.dim.forEach(m=>m.opacity=m.userData.__o);try{CAPAS.aplicarModelo(r.root)}catch(e){}}}
-  if(s.G.parent)s.G.parent.remove(s.G);bx.hidden=true}
+  for(const r of[s.A,s.B]){r.wo.position.x=0;r.wo.position.z=0;if(r.root){r.root.position.set(0,0,0);r.root.quaternion.identity();r.a.hid.forEach(o=>o.visible=true);r.a.dim.forEach(m=>m.opacity=m.userData.__o);try{CAPAS.aplicarModelo(r.root)}catch(e){}}}
+  if(s.G.parent)s.G.parent.remove(s.G);bx.hidden=true;document.body.style.touchAction=""}
  function frame(now){const A=S.A,B=S.B,an=S.an,cam=sc.camera;if(!cam)return;
   if(!an.ok){if(!S.cart){S.cart=1;cap_("No se puede formar solo con estos dos átomos",an.msg,"#ff6b6b")}return}
   const T=RM?9:(now-S.t0)/1000,bo=an.b;
@@ -320,26 +321,35 @@ if(sc)sc.addEventListener("loaded",()=>setTimeout(()=>document.querySelectorAll(
   const wA=VW[A.z]||cA*1.85,wB=VW[B.z]||cB*1.85,real=LB[A.z<B.z?A.z+"-"+B.z:B.z+"-"+A.z]||(cA+cB)*[1,1,.87,.78][bo],dB=(ra+rb)*real/(wA+wB);
   /* avance del enlace: lo marca la distancia real entre los marcadores (en anchos de marcador, como el criterio de unión) y no puede ir más rápido que el tiempo */
   const MX=typeof MAXE==="number"?MAXE:3.5,p=Math.min(sm((MX*.9-dp)/(MX*.9-1.4)),sm(T/2.4)),dn=dp+(dB*(1+.035*p*Math.sin(T*5.5))-dp)*p,c=Math.max(0,dp-dn)*.5;
-  A.wo.position.x=ux.x*c;A.wo.position.z=ux.z*c;tw.copy(pb).addScaledVector(ux,-c).applyMatrix4(A.o.matrixWorld);B.o.worldToLocal(tw);B.wo.position.x=tw.x;B.wo.position.z=tw.z;
-  A.wo.updateWorldMatrix(true,false);B.wo.updateWorldMatrix(true,false);A.wo.getWorldPosition(pa).applyMatrix4(inv);B.wo.getWorldPosition(pb).applyMatrix4(inv);
-  ax.subVectors(pb,pa);const len=ax.length();if(len<1e-4)return;ax.multiplyScalar(1/len);nax.copy(ax).negate();
-  /* marco del enlace: n1 a 90° del eje (queda fijo respecto del marcador y gira despacio alrededor del eje), n2 a 90° de ambos */
-  n1.crossVectors(Y,ax);if(n1.lengthSq()<.04)n1.crossVectors(X,ax);n1.normalize().applyAxisAngle(ax,RM?0:T*.45);n2.crossVectors(ax,n1).normalize();
-  for(const r of[A,B]){r.a.hid.forEach(o=>o.visible=false);r.a.dim.forEach(m=>m.opacity=m.userData.__o*.1)}
+  pa.addScaledVector(ux,c);pb.addScaledVector(ux,-c);ax.subVectors(pb,pa).normalize();
+  n1.crossVectors(Y,ax);if(n1.lengthSq()<.04)n1.crossVectors(X,ax);n1.normalize();if(!S.tc&&!RM)n1.applyAxisAngle(ax,T*.45);
+  /* rotación del usuario (arrastrar): giro rígido del enlace entero alrededor de su centro */
+  mid.addVectors(pa,pb).multiplyScalar(.5);pa.sub(mid).applyQuaternion(S.Uq).add(mid);pb.sub(mid).applyQuaternion(S.Uq).add(mid);ax.applyQuaternion(S.Uq);n1.applyQuaternion(S.Uq);
+  const len=pa.distanceTo(pb);if(len<1e-4)return;nax.copy(ax).negate();n2.crossVectors(ax,n1).normalize();
+  for(const[r,q]of[[A,pa],[B,pb]]){r.root.parent.updateWorldMatrix(true,false);tw.copy(q).applyMatrix4(A.o.matrixWorld);r.root.parent.worldToLocal(tw);r.root.position.copy(tw)}
+  for(const r of[A,B]){r.a.hid.forEach(o=>o.visible=false);r.a.dim.forEach(m=>m.opacity=m.userData.__o*.75)}
   orienta(A,ax,n1,p,bo,A);orienta(B,nax,n1,p,bo,A);
   const rs=r=>sv.setFromMatrixScale(r.root.matrixWorld).x/sA,RA=A.a.R*rs(A),RB=B.a.R*rs(B),sA_=!!A.a.L,sB_=!!B.a.L;
   /* σ: el lóbulo p (esfera de diámetro R apoyada en el núcleo) o la esfera s (radio R) de cada átomo, fundidos sobre el eje */
   c1.copy(pa).addScaledVector(ax,sA_?RA/2:0);c2.copy(pb).addScaledVector(ax,sB_?-RB/2:0);
-  const o=.5*sm(T*3);forma(S.sg,c1,c2,sA_?RA/2:RA,sB_?RB/2:RB,o,A.a.col,B.a.col);
+  const o=S.ob*sm(T*3);forma(S.sg,c1,c2,sA_?RA/2:RA,sB_?RB/2:RB,o,A.a.col,B.a.col);
   /* π: los lóbulos p paralelos (a 90° del eje), uno a cada lado del eje, fundidos de costado */
   for(let k=0;k<2;k++)for(let g=0;g<2;g++){const m=S.pi[k*2+g];if(k>=bo-1||!sA_||!sB_){m.visible=false;continue}
-   const d=k?n2:n1,sg=g?-1:1;c1.copy(pa).addScaledVector(d,sg*RA/2);c2.copy(pb).addScaledVector(d,sg*RB/2);forma(m,c1,c2,RA/2,RB/2,.45*sm(T*3),A.a.col,B.a.col)}
+   const d=k?n2:n1,sg=g?-1:1;c1.copy(pa).addScaledVector(d,sg*RA/2);c2.copy(pb).addScaledVector(d,sg*RB/2);forma(m,c1,c2,RA/2,RB/2,S.ob*.9*sm(T*3),A.a.col,B.a.col)}
   const P=S.ln.geometry.attributes.position.array;P[0]=pa.x;P[1]=pa.y;P[2]=pa.z;P[3]=pb.x;P[4]=pb.y;P[5]=pb.z;S.ln.geometry.attributes.position.needsUpdate=true}
  function tick(now){const un=window.__UNI&&window.__UNI.un,ok=un&&un.t==="cov"&&un.x&&un.y;
   if(!ok){if(S&&now-S.seen>300)fin();return}
   const key=un.x.z+"|"+un.y.z;if(S&&S.key!==key)fin();
   if(!S){S=nuevo(un,key,now);if(!S)return}
   S.seen=now;frame(now)}
+ const dq=new TH.Quaternion(),iv=new TH.Matrix4();let drag=null,lt=0;
+ const ui=e=>e.target&&e.target.closest&&e.target.closest("button,input,select,textarea,a,label,#bnd,[role=button]");
+ addEventListener("pointerdown",e=>{if(!S||!S.an.ok||ui(e))return;const n=performance.now();if(n-lt<300){S.Uq.identity();S.tc=0}lt=n;drag={x:e.clientX,y:e.clientY}},true);
+ addEventListener("pointermove",e=>{const cam=sc.camera;if(!drag||!S||!cam)return;iv.copy(S.A.o.matrixWorld).invert();
+  cu.setFromMatrixColumn(cam.matrixWorld,1).transformDirection(iv);cr.setFromMatrixColumn(cam.matrixWorld,0).transformDirection(iv);
+  dq.setFromAxisAngle(cu,(e.clientX-drag.x)*.01);S.Uq.premultiply(dq);dq.setFromAxisAngle(cr,(e.clientY-drag.y)*.01);S.Uq.premultiply(dq).normalize();
+  if(Math.abs(e.clientX-drag.x)+Math.abs(e.clientY-drag.y)>0)S.tc=1;drag.x=e.clientX;drag.y=e.clientY},true);
+ const suelta=()=>{drag=null};addEventListener("pointerup",suelta,true);addEventListener("pointercancel",suelta,true);
  window.__COV={analiza,tick,get S(){return S}};
  (function w(){const r=sc&&sc.renderer;if(!r)return setTimeout(w,200);const o=r.render.bind(r);r.render=function(a,b){try{tick(performance.now())}catch(e){window.__coverr=e.message+" @"+(e.stack||"").split("\n")[1]}return o(a,b)}})();
 })();
