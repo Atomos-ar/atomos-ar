@@ -230,7 +230,7 @@ if(sc)sc.addEventListener("loaded",()=>setTimeout(()=>document.querySelectorAll(
 })();
 </script>
 <script>
-/* ---------- Unión covalente: el enlace se forma ante tus ojos (solo animación y forma). ?forma=0 la apaga ----------
+/* ---------- Uniones covalente e iónica: el enlace se forma ante tus ojos (solo animación y forma). ?forma=0 la apaga ----------
    Se ve solo la capa de valencia, con los orbitales atenuados. Los lóbulos que se enlazan se FUNDEN en una sola nube lisa (mancuerna suave):
    σ (de frente, sobre el eje; no cambia al girar) en celeste y π (de costado, a 90° del eje y entre sí; uno arriba y abajo por cada enlace extra) en violeta.
    Ángulos exactos: el lóbulo semilleno queda sobre el eje y los otros a 90°. Interactiva: el fundido sigue la distancia REAL entre marcadores (más cerca → más unidos,
@@ -258,9 +258,14 @@ if(sc)sc.addEventListener("loaded",()=>setTimeout(()=>document.querySelectorAll(
  const st=document.createElement("style");
  st.textContent="#bnd{position:fixed;left:50%;bottom:calc(112px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:13;box-sizing:border-box;width:max-content;max-width:calc(100% - 24px);padding:8px 16px 9px;border-radius:16px;border:1.5px solid var(--c,#00d9ff);background:rgba(5,7,13,.74);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);box-shadow:0 0 12px var(--c,#00d9ff);color:#fff;font:600 15px/1.3 system-ui,sans-serif;text-align:center;pointer-events:none}#bnd[hidden]{display:none}#bnd small{display:block;margin-top:3px;font:12.5px/1.3 system-ui,sans-serif;color:#c3cfe8}";
  (document.head||document.documentElement).appendChild(st);
+ const QM=z=>{const d=DT(z),g=d.g;return g===1?1:g===2?2:g===13||g===3||/lant|act/i.test(d.f||"")?3:2};
+ /* ¿dos iones solos cierran un compuesto 1:1? El catión (menos electronegativo) pierde QM electrones y el anión gana los que le faltan para su octeto */
+ function analizaIon(A,B){const C=(DT(A.z).en||2)<=(DT(B.z).en||2)?A:B,N=C===A?B:A,q=QM(C.z),a=cap(N.z),sC=sym(C.z),sN=sym(N.z);
+  if(q===a)return{ok:1,q,C,N};const l=q*a/gcd(q,a),nC=l/q,nN=l/a;
+  return{ok:0,C,N,msg:`${sC} pierde ${q} e⁻ y ${sN} gana ${a}. Hace falta ${sC}${sb(nC)}${sN}${sb(nN)}: ${nC} ${sC} y ${nN} ${sN}.`}}
  const bx=document.createElement("div");bx.id="bnd";bx.hidden=true;(document.body||document.documentElement).appendChild(bx);
  const cap_=(t,s,c)=>{bx.innerHTML=t+(s?"<small>"+s+"</small>":"");bx.style.setProperty("--c",c||"#00d9ff");bx.hidden=false};
- const Y=V(),X=V();Y.set(0,1,0);X.set(1,0,0);
+ const ball=new TH.SphereGeometry(1,16,12),Y=V(),X=V();Y.set(0,1,0);X.set(1,0,0);
  const N_=40,M_=24,idx=[];for(let i=0;i<N_;i++)for(let j=0;j<M_;j++){const a=i*M_+j,b=i*M_+(j+1)%M_,c=(i+1)*M_+j,d=(i+1)*M_+(j+1)%M_;idx.push(a,c,b,b,c,d)}
  /* nube lisa entre dos esferas (centros c1,c2; radios r1,r2): superficie de revolución con unión suave (log-suma-exp) */
  function nube(){const g=new TH.BufferGeometry();g.setAttribute("position",new TH.BufferAttribute(new Float32Array((N_+1)*M_*3),3));g.setAttribute("color",new TH.BufferAttribute(new Float32Array((N_+1)*M_*3),3));g.setIndex(idx);
@@ -277,15 +282,15 @@ if(sc)sc.addEventListener("loaded",()=>setTimeout(()=>document.querySelectorAll(
   return REC[z]=m&&w&&inner?{z,o:m.object3D,w,wo:w.object3D,inner,root:null,a:null}:null}
  /* prepara el modelo: capas internas a ocultar, orbitales de valencia a atenuar y direcciones de los lóbulos p (las leen de donde están sus electrones) */
  function info(r){const root=r.inner.getObject3D&&r.inner.getObject3D("mesh");if(!root)return false;if(r.root===root)return true;
-  r.root=root;const d=DT(r.z),nv=(d.sh||[1]).length,hid=[],el=[],dm=new Set();
-  root.traverse(o=>{let m=/^(?:nivel_?n|electron_?n|orbital_?)(\d+)/i.exec(o.name||"");if(m&&+m[1]<nv)hid.push(o);
+  r.root=root;const d=DT(r.z),nv=(d.sh||[1]).length,hid=[],el=[],dm=new Set(),vs=[];
+  root.traverse(o=>{let m=/^(?:nivel_?n|electron_?n|orbital_?)(\d+)/i.exec(o.name||"");if(m&&+m[1]<nv)hid.push(o);if(m&&+m[1]===nv&&/^nivel/i.test(o.name))vs.push(o);
    if(m&&+m[1]===nv&&o.isMesh&&/^orbital/i.test(o.name))[].concat(o.material).forEach(x=>{if(x&&!dm.has(x)){dm.add(x);x.userData.__o=x.opacity}});
    m=/^electron_?n(\d+)_(\d+)/i.exec(o.name||"");if(m&&+m[1]===nv)el.push([+m[2],o])});
   el.sort((a,b)=>a[0]-b[0]);const pe=d.b==="p"?el.slice(2).map(x=>x[1]):[],E0=pe[0]||(el[0]&&el[0][1]);
   const ms=[...(d.ce||"").matchAll(/(\d)p([⁰¹²³⁴⁵⁶⁷⁸⁹]+)/g)].pop(),e=ms?[...ms[2]].reduce((s,c)=>s*10+SP.indexOf(c),0):0;
   const L=[];for(let i=0;i<Math.min(3,pe.length);i++)L[i]=pe[i].position.clone().normalize();
   const cs={};root.traverse(o=>{const m=/^orbital_?(\d+)([sp])/i.exec(o.name||"");if(m&&+m[1]===nv&&o.isMesh&&!cs[m[2]]){const x=[].concat(o.material)[0];if(x&&x.color)cs[m[2]]={c:x.color.clone(),r:x.roughness==null?.6:x.roughness,m:x.metalness||0,o:x.userData.__o==null?x.opacity:x.userData.__o}}});
-  r.a={hid,dim:[...dm],L:null,R:E0?E0.position.length():.14,mt:(d.b==="p"?cs.p:cs.s)||cs.p||cs.s||{c:new TH.Color(.55,.62,.75),r:.6,m:0,o:.4}};r.a.col=r.a.mt.c;
+  r.a={hid,vs,ev:el.map(x=>x[1]),e,dim:[...dm],L:null,R:E0?E0.position.length():.14,mt:(d.b==="p"?cs.p:cs.s)||cs.p||cs.s||{c:new TH.Color(.55,.62,.75),r:.6,m:0,o:.4}};r.a.col=r.a.mt.c;
   if(L.length&&e>0&&e<6){r.a.un=e<=3?[...Array(e).keys()]:Array.from({length:6-e},(_,k)=>e-3+k);
    if(L.length===1)L.push((Math.abs(L[0].x)<.9?X:Y).clone().cross(L[0]).normalize());
    if(L.length===2)L.push(L[0].clone().cross(L[1]).normalize());r.a.L=L}
@@ -301,24 +306,39 @@ if(sc)sc.addEventListener("loaded",()=>setTimeout(()=>document.querySelectorAll(
   r.root.quaternion.copy(Q0.identity()).slerp(qr,e)}
  let S=null;
  function nuevo(un,key,now){const A=rec(un.x.z),B=rec(un.y.z);if(!A||!B||!info(A)||!info(B))return null;
-  const an=analiza(A.z,B.z),G=new TH.Group();A.o.add(G);
+  const ion=un.t==="ion",an=ion?analizaIon(A,B):analiza(A.z,B.z),G=new TH.Group();A.o.add(G);
   const ln=new TH.Line(new TH.BufferGeometry().setAttribute("position",new TH.BufferAttribute(new Float32Array(6),3)),new TH.LineBasicMaterial({color:0x9aa4b2,transparent:true,opacity:.35,depthTest:false}));ln.frustumCulled=false;ln.renderOrder=6;
-  const s={key,t0:now,seen:now,A,B,an,G,ln,sg:nube(),pi:[nube(),nube(),nube(),nube()],Uq:new TH.Quaternion(),tc:0,ob:cl(Math.max(A.a.mt.o,B.a.mt.o)*1.5+.12,.4,.7)};
+  const s={key,t:un.t,C:an.C,N:an.N,px:[],t0:now,seen:now,A,B,an,G,ln,sg:nube(),pi:[nube(),nube(),nube(),nube()],Uq:new TH.Quaternion(),tc:0,ob:cl(Math.max(A.a.mt.o,B.a.mt.o)*1.5+.12,.4,.7)};
   [s.sg,...s.pi].forEach(m=>{m.material.roughness=A.a.mt.r;m.material.metalness=A.a.mt.m;try{CAPAS.burbuja(m.material)}catch(e){}});
+  if(ion&&an.ok)for(let k=0;k<an.q;k++){const E=an.C.a.ev[k],m=new TH.Mesh(ball,E?E.material:new TH.MeshStandardMaterial({color:0x1e88e5}));m.visible=false;s.px.push(m);G.add(m)}
   [s.ln,s.sg,...s.pi].forEach(m=>G.add(m));document.body.style.touchAction="none";return s}
  function fin(){const s=S;S=null;if(!s)return;
-  for(const r of[s.A,s.B]){r.wo.position.x=0;r.wo.position.z=0;if(r.root){r.root.position.set(0,0,0);r.root.quaternion.identity();r.a.hid.forEach(o=>o.visible=true);r.a.dim.forEach(m=>m.opacity=m.userData.__o);try{CAPAS.aplicarModelo(r.root)}catch(e){}}}
+  for(const r of[s.A,s.B]){r.wo.position.x=0;r.wo.position.z=0;if(r.root){r.root.position.set(0,0,0);r.root.quaternion.identity();r.a.hid.forEach(o=>o.visible=true);r.a.vs.forEach(o=>o.visible=true);r.a.ev.forEach(o=>o.visible=true);r.a.dim.forEach(m=>m.opacity=m.userData.__o);try{CAPAS.aplicarModelo(r.root)}catch(e){}}}
   if(s.G.parent)s.G.parent.remove(s.G);bx.hidden=true;document.body.style.touchAction=""}
+ /* iones en contacto: el catión conserva solo su capa anterior y el anión su capa de valencia; se tocan, no se funden */
+ function ionD(sA){const C=S.C,N=S.N,rs=r=>sv.setFromMatrixScale(r.root.matrixWorld).x/sA,nv=(DT(C.z).sh||[1]).length;return(.138*Math.max(nv-1,.2)*rs(C)+N.a.R*rs(N))*.98}
+ const tp=V(),ts=V(),tq=new TH.Quaternion();
+ function visIon(T,p,sA,now){const A=S.A,B=S.B,C=S.C,N=S.N,tr=sm((p-.35)/.5),q=S.an.q;
+  A.o.getWorldQuaternion(qw);
+  for(const r of[A,B]){r.root.parent.getWorldQuaternion(qp);tq.copy(qw).invert();qr.copy(qp).invert().multiply(qw).multiply(S.Uq).multiply(tq).multiply(qp);r.root.quaternion.copy(qr);r.root.updateWorldMatrix(true,false)}
+  S.ln.visible=false;[S.sg,...S.pi].forEach(m=>m.visible=false);
+  C.a.dim.forEach(m=>m.opacity=m.userData.__o*(1-tr));C.a.vs.forEach(o=>o.visible=tr<.5);N.a.dim.forEach(m=>m.opacity=m.userData.__o);
+  C.a.ev.forEach((o,i)=>o.visible=i<q?tr<.02:tr<.5);
+  const re=C.a.ev[0]?sv.setFromMatrixScale(C.a.ev[0].matrixWorld).x/sA:.02,e=N.a.e||0;
+  S.px.forEach((m,k)=>{const E=C.a.ev[k];if(!E){m.visible=false;return}
+   ts.copy(E.position);C.root.localToWorld(ts);A.o.worldToLocal(ts);
+   const j=e+k,mm=j%3,sg=j<3?1:-1;if(N.a.L)tp.copy(N.a.L[mm]).multiplyScalar(sg*N.a.R);else tp.copy(n1).multiplyScalar(N.a.R);N.root.localToWorld(tp);A.o.worldToLocal(tp);
+   const u=sm(tr*1.4-k*.25),d=ts.distanceTo(tp);m.position.lerpVectors(ts,tp,u).addScaledVector(n1,Math.sin(Math.PI*u)*.35*d);m.scale.setScalar(re);m.visible=tr>.02})}
  function frame(now){const A=S.A,B=S.B,an=S.an,cam=sc.camera;if(!cam)return;
   if(!an.ok){if(!S.cart){S.cart=1;cap_("No se puede formar solo con estos dos átomos",an.msg,"#ff6b6b")}return}
-  const T=RM?9:(now-S.t0)/1000,bo=an.b;
+  const T=RM?9:(now-S.t0)/1000,bo=an.b||1;
   inv.copy(A.o.matrixWorld).invert();
   const sA=sv.setFromMatrixScale(A.o.matrixWorld).x||1,sB=sv.setFromMatrixScale(B.o.matrixWorld).x||1,f=sB/sA;
   A.wo.position.x=A.wo.position.z=B.wo.position.x=B.wo.position.z=0;A.wo.updateWorldMatrix(true,false);B.wo.updateWorldMatrix(true,false);
   A.wo.getWorldPosition(pa).applyMatrix4(inv);B.wo.getWorldPosition(pb).applyMatrix4(inv);
   ux.subVectors(pb,pa);ux.y=0;const dp=ux.length();if(dp<1e-4)return;ux.multiplyScalar(1/dp);
   const AR=window.__ATR||{},ra=AR[A.z]||.5,rb=(AR[B.z]||.5)*f,dA=DT(A.z),dB_=DT(B.z),cA=CV[A.z]||(dA.r||80)*1.05,cB=CV[B.z]||(dB_.r||80)*1.05;
-  const wA=VW[A.z]||cA*1.85,wB=VW[B.z]||cB*1.85,real=LB[A.z<B.z?A.z+"-"+B.z:B.z+"-"+A.z]||(cA+cB)*[1,1,.87,.78][bo],dB=(ra+rb)*real/(wA+wB);
+  const wA=VW[A.z]||cA*1.85,wB=VW[B.z]||cB*1.85,real=LB[A.z<B.z?A.z+"-"+B.z:B.z+"-"+A.z]||(cA+cB)*[1,1,.87,.78][bo],dB=S.t==="ion"?ionD(sA):(ra+rb)*real/(wA+wB);
   /* avance del enlace: lo marca la distancia real entre los marcadores (en anchos de marcador, como el criterio de unión) y no puede ir más rápido que el tiempo */
   const MX=typeof MAXE==="number"?MAXE:3.5,p=Math.min(sm((MX*.9-dp)/(MX*.9-1.4)),sm(T/2.4)),dn=dp+(dB*(1+.035*p*Math.sin(T*5.5))-dp)*p,c=Math.max(0,dp-dn)*.5;
   pa.addScaledVector(ux,c);pb.addScaledVector(ux,-c);ax.subVectors(pb,pa).normalize();
@@ -327,6 +347,7 @@ if(sc)sc.addEventListener("loaded",()=>setTimeout(()=>document.querySelectorAll(
   mid.addVectors(pa,pb).multiplyScalar(.5);pa.sub(mid).applyQuaternion(S.Uq).add(mid);pb.sub(mid).applyQuaternion(S.Uq).add(mid);ax.applyQuaternion(S.Uq);n1.applyQuaternion(S.Uq);
   const len=pa.distanceTo(pb);if(len<1e-4)return;nax.copy(ax).negate();n2.crossVectors(ax,n1).normalize();
   for(const[r,q]of[[A,pa],[B,pb]]){r.root.parent.updateWorldMatrix(true,false);tw.copy(q).applyMatrix4(A.o.matrixWorld);r.root.parent.worldToLocal(tw);r.root.position.copy(tw)}
+  if(S.t==="ion"){visIon(T,p,sA,now);return}
   for(const r of[A,B]){r.a.hid.forEach(o=>o.visible=false);r.a.dim.forEach(m=>m.opacity=m.userData.__o*.75)}
   orienta(A,ax,n1,p,bo,A);orienta(B,nax,n1,p,bo,A);
   const rs=r=>sv.setFromMatrixScale(r.root.matrixWorld).x/sA,RA=A.a.R*rs(A),RB=B.a.R*rs(B),sA_=!!A.a.L,sB_=!!B.a.L;
@@ -337,9 +358,9 @@ if(sc)sc.addEventListener("loaded",()=>setTimeout(()=>document.querySelectorAll(
   for(let k=0;k<2;k++)for(let g=0;g<2;g++){const m=S.pi[k*2+g];if(k>=bo-1||!sA_||!sB_){m.visible=false;continue}
    const d=k?n2:n1,sg=g?-1:1;c1.copy(pa).addScaledVector(d,sg*RA/2);c2.copy(pb).addScaledVector(d,sg*RB/2);forma(m,c1,c2,RA/2,RB/2,S.ob*.9*sm(T*3),A.a.col,B.a.col)}
   const P=S.ln.geometry.attributes.position.array;P[0]=pa.x;P[1]=pa.y;P[2]=pa.z;P[3]=pb.x;P[4]=pb.y;P[5]=pb.z;S.ln.geometry.attributes.position.needsUpdate=true}
- function tick(now){const un=window.__UNI&&window.__UNI.un,ok=un&&un.t==="cov"&&un.x&&un.y;
+ function tick(now){const un=window.__UNI&&window.__UNI.un,ok=un&&(un.t==="cov"||un.t==="ion")&&un.x&&un.y;
   if(!ok){if(S&&now-S.seen>300)fin();return}
-  const key=un.x.z+"|"+un.y.z;if(S&&S.key!==key)fin();
+  const key=un.t+un.x.z+"|"+un.y.z;if(S&&S.key!==key)fin();
   if(!S){S=nuevo(un,key,now);if(!S)return}
   S.seen=now;frame(now)}
  const dq=new TH.Quaternion(),iv=new TH.Matrix4();let drag=null,lt=0;
@@ -1710,7 +1731,7 @@ function setHide(S,a,f){if(!a.eE)return;if(f){a.hid=1;a.eE.o.visible=false}else 
  function pre(){
   const now=performance.now();
   if(!op.on){if(S)fin();return}
-  const un=window.__UNI&&window.__UNI.un;if(un&&un.x&&un.y&&un.t&&(un.t!=="cov"||window.__COVOFF)){lastU=un;lastT=now}
+  const un=window.__UNI&&window.__UNI.un;if(un&&un.x&&un.y&&un.t&&((un.t!=="cov"&&un.t!=="ion")||window.__COVOFF)){lastU=un;lastT=now}
   const u=lastU&&now-lastT<GRACIA?lastU:null;
   if(!u){if(S)fin();return}
   const key=u.t+"|"+u.x.z+"|"+u.y.z;
