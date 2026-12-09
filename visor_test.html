@@ -304,7 +304,7 @@ if(sc)sc.addEventListener("loaded",()=>setTimeout(()=>document.querySelectorAll(
   const an=analiza(A.z,B.z),G=new TH.Group();A.o.add(G);
   const ln=new TH.Line(new TH.BufferGeometry().setAttribute("position",new TH.BufferAttribute(new Float32Array(6),3)),new TH.LineBasicMaterial({color:0x9aa4b2,transparent:true,opacity:.35,depthTest:false}));ln.frustumCulled=false;ln.renderOrder=6;
   const s={key,t0:now,seen:now,A,B,an,G,ln,sg:nube(),pi:[nube(),nube(),nube(),nube()],Uq:new TH.Quaternion(),tc:0,ob:cl(Math.max(A.a.mt.o,B.a.mt.o)*1.5+.12,.4,.7)};
-  [s.sg,...s.pi].forEach(m=>{m.material.roughness=A.a.mt.r;m.material.metalness=A.a.mt.m});
+  [s.sg,...s.pi].forEach(m=>{m.material.roughness=A.a.mt.r;m.material.metalness=A.a.mt.m;try{CAPAS.burbuja(m.material)}catch(e){}});
   [s.ln,s.sg,...s.pi].forEach(m=>G.add(m));document.body.style.touchAction="none";return s}
  function fin(){const s=S;S=null;if(!s)return;
   for(const r of[s.A,s.B]){r.wo.position.x=0;r.wo.position.z=0;if(r.root){r.root.position.set(0,0,0);r.root.quaternion.identity();r.a.hid.forEach(o=>o.visible=true);r.a.dim.forEach(m=>m.opacity=m.userData.__o);try{CAPAS.aplicarModelo(r.root)}catch(e){}}}
@@ -824,20 +824,20 @@ const CAPAS=(function(){
     - en el borde, además, el color se avanza un poco hacia su versión más viva (brillo), para que el contorno de cada lóbulo se marque con color y no se pierda.
     Núcleo, electrones y anillos no se tocan.
     Ajustes: centro = fracción de la opacidad original de frente (1 = igual que antes); exp = qué tan rápido crece hacia el borde; tope = opacidad máxima; brillo = color extra en el borde (0 = nada). */
- const BURB={centro:.35,exp:2,tope:.92,brillo:.65};
+ const BURB={centro:.22,exp:2.4,tope:.96,brillo:.95,sat:1.3};
  const BURB_VS="vBubN=normalize(normalMatrix*normal);vBubP=(modelViewMatrix*vec4(transformed,1.0)).xyz;";
  /* va justo antes del tonemapping: gl_FragColor ya tiene la luz aplicada y el alfa final; diffuseColor sigue siendo el color base del material */
  const BURB_FS="{float bl=length(vBubN);if(bl>0.0001){float bc=clamp(abs(dot(vBubN/bl,normalize(-vBubP))),0.0,1.0);float bt="+(window.__LOB>=1?"(sqrt(1.0-bc)*(1.5707288+bc*(-0.2121144+bc*(0.0742610-bc*0.0187293))))":"acos(bc)")+"*0.63662;"
   +"float bf="+BURB.centro.toFixed(4)+"+"+(1-BURB.centro).toFixed(4)+"*"+(window.__LOB>=1&&BURB.exp===2?"(max(bt*2.0,0.0001)*max(bt*2.0,0.0001))":"pow(max(bt*2.0,0.0001),"+BURB.exp.toFixed(4)+")")+";"
   +"gl_FragColor.a=min(gl_FragColor.a*bf,max(gl_FragColor.a,"+BURB.tope.toFixed(4)+"));"
-  +"gl_FragColor.rgb+=diffuseColor.rgb*smoothstep(0.5,1.0,bt)*"+BURB.brillo.toFixed(4)+";}}";
+  +"gl_FragColor.rgb+=diffuseColor.rgb*smoothstep(0.5,1.0,bt)*"+BURB.brillo.toFixed(4)+";float bg=dot(gl_FragColor.rgb,vec3(0.299,0.587,0.114));gl_FragColor.rgb=mix(vec3(bg),gl_FragColor.rgb,"+BURB.sat.toFixed(4)+");}}";
  function bubOBC(sh){const A="#include <begin_vertex>",B="#include <tonemapping_fragment>";
   if(sh.vertexShader.indexOf(A)<0||sh.fragmentShader.indexOf(B)<0)return;
   sh.vertexShader="varying vec3 vBubN;\nvarying vec3 vBubP;\n"+sh.vertexShader.replace(A,A+"\n"+BURB_VS);
   sh.fragmentShader="varying vec3 vBubN;\nvarying vec3 vBubP;\n"+sh.fragmentShader.replace(B,BURB_FS+"\n"+B)}
  /* un material clonado (al atenuar) pierde el onBeforeCompile: por eso se reaplica en cada pasada y se reconoce por la función, no por una marca en userData */
  function burbuja(m){if(!m||m.isShaderMaterial||m.colorWrite===false||m.onBeforeCompile===bubOBC)return;
-  m.onBeforeCompile=bubOBC;m.customProgramCacheKey=()=>"burbuja2";m.needsUpdate=true}
+  m.onBeforeCompile=bubOBC;m.customProgramCacheKey=()=>"burbuja3";m.needsUpdate=true}
   function aplicarModelo(root,S){if(!S||!S.est){const z=zDe(root);S=z==null?cur:estDe(z)}const E=S.est,N=S.niv,A=S.atenuar;root.traverse(o=>{if(!o.isMesh)return;const u=o.userData;
   if(u.__cat===undefined){u.__cat=categoria(o);u.__niv=nivel(o)}const k=u.__cat;if(!k)return;
   const lob=(k==="s"||k==="p"||k==="d"||k==="f");
@@ -849,7 +849,7 @@ const CAPAS=(function(){
    if(lob&&c.tr)burbuja(m);
    const op=dim?c.op*DIM:c.op,tr=dim?true:c.tr,dw=dim?false:c.dw;
    if(m.opacity!==op||m.transparent!==tr||m.depthWrite!==dw){const t=m.transparent!==tr;m.opacity=op;m.transparent=tr;m.depthWrite=dw;if(t)m.needsUpdate=true}}})}
- return{CATS,NIVS,get est(){return cur.est},get niv(){return cur.niv},get atenuar(){return cur.atenuar},set atenuar(v){cur.atenuar=v?1:0},guardar,categoria,nivel,aplicarModelo,usar,muta,estado:z=>z==null?ESN:estDe(z)}})();
+ return{CATS,NIVS,get est(){return cur.est},get niv(){return cur.niv},get atenuar(){return cur.atenuar},set atenuar(v){cur.atenuar=v?1:0},guardar,categoria,nivel,aplicarModelo,burbuja,usar,muta,estado:z=>z==null?ESN:estDe(z)}})();
 /*FIN LOGICA*/
 
 /* ---------- Capas: botones para mostrar, ocultar o atenuar partes del modelo, y selector de niveles ---------- */
