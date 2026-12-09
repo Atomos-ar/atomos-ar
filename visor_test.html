@@ -261,16 +261,16 @@ if(sc)sc.addEventListener("loaded",()=>setTimeout(()=>document.querySelectorAll(
  const bx=document.createElement("div");bx.id="bnd";bx.hidden=true;(document.body||document.documentElement).appendChild(bx);
  const cap_=(t,s,c)=>{bx.innerHTML=t+(s?"<small>"+s+"</small>":"");bx.style.setProperty("--c",c||"#00d9ff");bx.hidden=false};
  const Y=V(),X=V();Y.set(0,1,0);X.set(1,0,0);
- const N_=40,M_=24,idx=[];for(let i=0;i<N_;i++)for(let j=0;j<M_;j++){const a=i*M_+j,b=i*M_+(j+1)%M_,c=(i+1)*M_+j,d=(i+1)*M_+(j+1)%M_;idx.push(a,c,b,b,c,d)}
+ const N_=56,M_=36,idx=[];for(let i=0;i<N_;i++)for(let j=0;j<M_;j++){const a=i*M_+j,b=i*M_+(j+1)%M_,c=(i+1)*M_+j,d=(i+1)*M_+(j+1)%M_;idx.push(a,c,b,b,c,d)}
  /* nube lisa entre dos esferas (centros c1,c2; radios r1,r2): superficie de revolución con unión suave (log-suma-exp) */
  function nube(){const g=new TH.BufferGeometry();g.setAttribute("position",new TH.BufferAttribute(new Float32Array((N_+1)*M_*3),3));g.setAttribute("color",new TH.BufferAttribute(new Float32Array((N_+1)*M_*3),3));g.setIndex(idx);
   const m=new TH.Mesh(g,new TH.MeshStandardMaterial({vertexColors:true,transparent:true,opacity:0,roughness:.55,metalness:0,depthWrite:false,side:TH.DoubleSide}));m.frustumCulled=false;m.renderOrder=5;m.visible=false;return m}
  const dv=V();
- function forma(m,c1,c2,r1,r2,op,cA,cB){dv.subVectors(c2,c1);const d=dv.length();if(d<1e-6)dv.set(0,1,0);else dv.multiplyScalar(1/d);
+ function forma(m,c1,c2,r1,r2,op,cA,cB,tm,ph){dv.subVectors(c2,c1);const d=dv.length();if(d<1e-6)dv.set(0,1,0);else dv.multiplyScalar(1/d);
   const k=Math.max(.2*Math.min(r1,r2),1e-4),s0=Math.min(-r1,d-r2),s1=Math.max(r1,d+r2),P=m.geometry.attributes.position.array,C=m.geometry.attributes.color.array;
   for(let i=0;i<=N_;i++){const s=s0+(s1-s0)*i/N_,q1=Math.sqrt(Math.max(0,r1*r1-s*s)),q2=Math.sqrt(Math.max(0,r2*r2-(s-d)*(s-d))),
-    rho=Math.max(0,k*Math.log(Math.exp(q1/k)+Math.exp(q2/k)-1)),w=sm((s-d/2)/(r1+r2)+.5);
-   for(let j=0;j<M_;j++){const a=6.283185307*j/M_,o=(i*M_+j)*3;P[o]=rho*Math.cos(a);P[o+1]=s;P[o+2]=rho*Math.sin(a);C[o]=cA.r+(cB.r-cA.r)*w;C[o+1]=cA.g+(cB.g-cA.g)*w;C[o+2]=cA.b+(cB.b-cA.b)*w}}
+    rho=Math.max(0,k*Math.log(Math.exp(q1/k)+Math.exp(q2/k)-1)),tt=i/N_;
+   for(let j=0;j<M_;j++){const a=6.283185307*j/M_,o=(i*M_+j)*3,n=.5*Math.sin(3*a+tt*11+ph*1.6)+.3*Math.sin(5*a-tt*17+ph*2.3)+.2*Math.sin(2*a+tt*29+ph*.9),w=sm((tt-tm)/.35+.5+.45*n);P[o]=rho*Math.cos(a);P[o+1]=s;P[o+2]=rho*Math.sin(a);C[o]=cA.r+(cB.r-cA.r)*w;C[o+1]=cA.g+(cB.g-cA.g)*w;C[o+2]=cA.b+(cB.b-cA.b)*w}}
   m.geometry.attributes.position.needsUpdate=m.geometry.attributes.color.needsUpdate=true;m.geometry.computeVertexNormals();m.position.copy(c1);m.quaternion.setFromUnitVectors(Y,dv);m.material.opacity=op;m.visible=op>.01}
  const REC={};
  function rec(z){if(REC[z]!==undefined)return REC[z];const m=document.getElementById("m"+z),w=m&&m.querySelector(":scope > a-entity"),inner=w&&w.querySelector("[gltf-model]");
@@ -332,10 +332,11 @@ if(sc)sc.addEventListener("loaded",()=>setTimeout(()=>document.querySelectorAll(
   const rs=r=>sv.setFromMatrixScale(r.root.matrixWorld).x/sA,RA=A.a.R*rs(A),RB=B.a.R*rs(B),sA_=!!A.a.L,sB_=!!B.a.L;
   /* σ: el lóbulo p (esfera de diámetro R apoyada en el núcleo) o la esfera s (radio R) de cada átomo, fundidos sobre el eje */
   c1.copy(pa).addScaledVector(ax,sA_?RA/2:0);c2.copy(pb).addScaledVector(ax,sB_?-RB/2:0);
-  const o=S.ob*sm(T*3);forma(S.sg,c1,c2,sA_?RA/2:RA,sB_?RB/2:RB,o,A.a.col,B.a.col);
+  /* polaridad: el átomo más electronegativo se queda con más nube: su color pinta más de la nube y fragmentos de ese color avanzan hacia el otro átomo */
+  const dEN=(DT(B.z).en||2)-(DT(A.z).en||2),tm=.5-.3*cl(dEN/2,-1,1),ph=T*(dEN>=0?1:-1),o=S.ob*sm(T*3);forma(S.sg,c1,c2,sA_?RA/2:RA,sB_?RB/2:RB,o,A.a.col,B.a.col,tm,ph);
   /* π: los lóbulos p paralelos (a 90° del eje), uno a cada lado del eje, fundidos de costado */
   for(let k=0;k<2;k++)for(let g=0;g<2;g++){const m=S.pi[k*2+g];if(k>=bo-1||!sA_||!sB_){m.visible=false;continue}
-   const d=k?n2:n1,sg=g?-1:1;c1.copy(pa).addScaledVector(d,sg*RA/2);c2.copy(pb).addScaledVector(d,sg*RB/2);forma(m,c1,c2,RA/2,RB/2,S.ob*.9*sm(T*3),A.a.col,B.a.col)}
+   const d=k?n2:n1,sg=g?-1:1;c1.copy(pa).addScaledVector(d,sg*RA/2);c2.copy(pb).addScaledVector(d,sg*RB/2);forma(m,c1,c2,RA/2,RB/2,S.ob*.9*sm(T*3),A.a.col,B.a.col,tm,ph)}
   const P=S.ln.geometry.attributes.position.array;P[0]=pa.x;P[1]=pa.y;P[2]=pa.z;P[3]=pb.x;P[4]=pb.y;P[5]=pb.z;S.ln.geometry.attributes.position.needsUpdate=true}
  function tick(now){const un=window.__UNI&&window.__UNI.un,ok=un&&un.t==="cov"&&un.x&&un.y;
   if(!ok){if(S&&now-S.seen>300)fin();return}
