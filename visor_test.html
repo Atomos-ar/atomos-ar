@@ -282,15 +282,15 @@ if(sc)sc.addEventListener("loaded",()=>setTimeout(()=>document.querySelectorAll(
   return REC[z]=m&&w&&inner?{z,o:m.object3D,w,wo:w.object3D,inner,root:null,a:null}:null}
  /* prepara el modelo: capas internas a ocultar, orbitales de valencia a atenuar y direcciones de los lóbulos p (las leen de donde están sus electrones) */
  function info(r){const root=r.inner.getObject3D&&r.inner.getObject3D("mesh");if(!root)return false;if(r.root===root)return true;
-  r.root=root;const d=DT(r.z),nv=(d.sh||[1]).length,hid=[],el=[],dm=new Set(),vs=[];
+  r.root=root;const d=DT(r.z),nv=(d.sh||[1]).length,hid=[],el=[],dm=new Set(),vs=[],vo=[];
   root.traverse(o=>{let m=/^(?:nivel_?n|electron_?n|orbital_?)(\d+)/i.exec(o.name||"");if(m&&+m[1]<nv)hid.push(o);if(m&&+m[1]===nv&&/^nivel/i.test(o.name))vs.push(o);
-   if(m&&+m[1]===nv&&o.isMesh&&/^orbital/i.test(o.name))[].concat(o.material).forEach(x=>{if(x&&!dm.has(x)){dm.add(x);x.userData.__o=x.opacity}});
+   if(m&&+m[1]===nv&&o.isMesh&&/^orbital/i.test(o.name)){vo.push(o);o.userData.__s=o.scale.clone()}if(m&&+m[1]===nv&&o.isMesh&&/^orbital/i.test(o.name))[].concat(o.material).forEach(x=>{if(x&&!dm.has(x)){dm.add(x);x.userData.__o=x.opacity}});
    m=/^electron_?n(\d+)_(\d+)/i.exec(o.name||"");if(m&&+m[1]===nv)el.push([+m[2],o])});
   el.sort((a,b)=>a[0]-b[0]);const pe=d.b==="p"?el.slice(2).map(x=>x[1]):[],E0=pe[0]||(el[0]&&el[0][1]);
   const ms=[...(d.ce||"").matchAll(/(\d)p([⁰¹²³⁴⁵⁶⁷⁸⁹]+)/g)].pop(),e=ms?[...ms[2]].reduce((s,c)=>s*10+SP.indexOf(c),0):0;
   const L=[];for(let i=0;i<Math.min(3,pe.length);i++)L[i]=pe[i].position.clone().normalize();
   const cs={};root.traverse(o=>{const m=/^orbital_?(\d+)([sp])/i.exec(o.name||"");if(m&&+m[1]===nv&&o.isMesh&&!cs[m[2]]){const x=[].concat(o.material)[0];if(x&&x.color)cs[m[2]]={c:x.color.clone(),r:x.roughness==null?.6:x.roughness,m:x.metalness||0,o:x.userData.__o==null?x.opacity:x.userData.__o}}});
-  r.a={hid,vs,ev:el.map(x=>x[1]),e,dim:[...dm],L:null,R:E0?E0.position.length():.14,mt:(d.b==="p"?cs.p:cs.s)||cs.p||cs.s||{c:new TH.Color(.55,.62,.75),r:.6,m:0,o:.4}};r.a.col=r.a.mt.c;
+  r.a={hid,vs,vo,ev:el.map(x=>x[1]),e,dim:[...dm],L:null,R:E0?E0.position.length():.14,mt:(d.b==="p"?cs.p:cs.s)||cs.p||cs.s||{c:new TH.Color(.55,.62,.75),r:.6,m:0,o:.4}};r.a.col=r.a.mt.c;
   if(L.length&&e>0&&e<6){r.a.un=e<=3?[...Array(e).keys()]:Array.from({length:6-e},(_,k)=>e-3+k);
    if(L.length===1)L.push((Math.abs(L[0].x)<.9?X:Y).clone().cross(L[0]).normalize());
    if(L.length===2)L.push(L[0].clone().cross(L[1]).normalize());r.a.L=L}
@@ -310,25 +310,54 @@ if(sc)sc.addEventListener("loaded",()=>setTimeout(()=>document.querySelectorAll(
   const ln=new TH.Line(new TH.BufferGeometry().setAttribute("position",new TH.BufferAttribute(new Float32Array(6),3)),new TH.LineBasicMaterial({color:0x9aa4b2,transparent:true,opacity:.35,depthTest:false}));ln.frustumCulled=false;ln.renderOrder=6;
   const s={key,t:un.t,C:an.C,N:an.N,px:[],t0:now,seen:now,A,B,an,G,ln,sg:nube(),pi:[nube(),nube(),nube(),nube()],Uq:new TH.Quaternion(),tc:0,ob:cl(Math.max(A.a.mt.o,B.a.mt.o)*1.5+.12,.4,.7)};
   [s.sg,...s.pi].forEach(m=>{m.material.roughness=A.a.mt.r;m.material.metalness=A.a.mt.m;try{CAPAS.burbuja(m.material)}catch(e){}});
-  if(ion&&an.ok)for(let k=0;k<an.q;k++){const E=an.C.a.ev[k],m=new TH.Mesh(ball,E?E.material:new TH.MeshStandardMaterial({color:0x1e88e5}));m.visible=false;s.px.push(m);G.add(m)}
+  if(ion&&an.ok){for(let k=0;k<an.q;k++){const E=an.C.a.ev[k],m=new TH.Mesh(ball,E?E.material:new TH.MeshStandardMaterial({color:0x1e88e5}));m.visible=false;s.px.push(m);G.add(m);const tb=nube();tb.material.roughness=.5;try{CAPAS.burbuja(tb.material)}catch(e){}s.tb=s.tb||[];s.tb.push(tb);G.add(tb)}
+   s.rg=[anillo(),anillo()];s.rg.forEach(m=>G.add(m));s.fl=[];
+   for(let k=0;k<6;k++){const g=new TH.BufferGeometry();g.setAttribute("position",new TH.BufferAttribute(new Float32Array(75),3));const l=new TH.Line(g,new TH.LineBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false}));l.frustumCulled=false;l.visible=false;s.fl.push(l);G.add(l)}
+   const pg=new TH.BufferGeometry();pg.setAttribute("position",new TH.BufferAttribute(new Float32Array(54),3));s.pt=new TH.Points(pg,new TH.PointsMaterial({size:4,sizeAttenuation:false,color:0xffffff,transparent:true,opacity:0,depthWrite:false}));s.pt.frustumCulled=false;s.pt.visible=false;G.add(s.pt)}
   [s.ln,s.sg,...s.pi].forEach(m=>G.add(m));document.body.style.touchAction="none";return s}
  function fin(){const s=S;S=null;if(!s)return;
-  for(const r of[s.A,s.B]){r.wo.position.x=0;r.wo.position.z=0;if(r.root){r.root.position.set(0,0,0);r.root.quaternion.identity();r.a.hid.forEach(o=>o.visible=true);r.a.vs.forEach(o=>o.visible=true);r.a.ev.forEach(o=>o.visible=true);r.a.dim.forEach(m=>m.opacity=m.userData.__o);try{CAPAS.aplicarModelo(r.root)}catch(e){}}}
+  for(const r of[s.A,s.B]){r.wo.position.x=0;r.wo.position.z=0;if(r.root){r.root.position.set(0,0,0);r.root.quaternion.identity();r.a.hid.forEach(o=>o.visible=true);r.a.vs.forEach(o=>o.visible=true);r.a.vo.forEach(o=>o.scale.copy(o.userData.__s));r.a.ev.forEach(o=>o.visible=true);r.a.dim.forEach(m=>m.opacity=m.userData.__o);try{CAPAS.aplicarModelo(r.root)}catch(e){}}}
   if(s.G.parent)s.G.parent.remove(s.G);bx.hidden=true;document.body.style.touchAction=""}
  /* iones en contacto: el catión conserva solo su capa anterior y el anión su capa de valencia; se tocan, no se funden */
  function ionD(sA){const C=S.C,N=S.N,rs=r=>sv.setFromMatrixScale(r.root.matrixWorld).x/sA,nv=(DT(C.z).sh||[1]).length;return(.138*Math.max(nv-1,.2)*rs(C)+N.a.R*rs(N))*.98}
  const tp=V(),ts=V(),tq=new TH.Quaternion();
- function visIon(T,p,sA,now){const A=S.A,B=S.B,C=S.C,N=S.N,tr=sm((p-.35)/.5),q=S.an.q;
+ const tu=V(),nz=V(),u2=V(),tq2=new TH.Quaternion(),RG=new TH.RingGeometry(.9,1,48);
+ const anillo=()=>{const m=new TH.Mesh(RG,new TH.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,side:TH.DoubleSide,depthWrite:false}));m.visible=false;m.renderOrder=7;return m};
+ /* canal por donde viaja el electrón: tubo liso que sigue el arco, con ondas que corren por él */
+ function tubo(m,a,b,h,lo,hi,rad,cA,cB,op,now){const P=m.geometry.attributes.position.array,Cc=m.geometry.attributes.color.array;
+  nz.subVectors(b,a).cross(n1);if(nz.lengthSq()<1e-12)nz.copy(n2);nz.normalize();
+  for(let i=0;i<=N_;i++){const f=i/N_,t=lo+(hi-lo)*f,r=rad*Math.pow(Math.sin(Math.PI*f),.7)*(1+.25*Math.sin(t*24-now/180)),ca=Math.PI*h*Math.cos(Math.PI*t),sa=h*Math.sin(Math.PI*t);
+   tu.set(b.x-a.x+n1.x*ca,b.y-a.y+n1.y*ca,b.z-a.z+n1.z*ca).normalize();u2.crossVectors(tu,nz).normalize();
+   const qx=a.x+(b.x-a.x)*t+n1.x*sa,qy=a.y+(b.y-a.y)*t+n1.y*sa,qz=a.z+(b.z-a.z)*t+n1.z*sa;
+   for(let j=0;j<M_;j++){const g=6.283185307*j/M_,cs=Math.cos(g),sn=Math.sin(g),o=(i*M_+j)*3;
+    P[o]=qx+(nz.x*cs+u2.x*sn)*r;P[o+1]=qy+(nz.y*cs+u2.y*sn)*r;P[o+2]=qz+(nz.z*cs+u2.z*sn)*r;Cc[o]=cA.r+(cB.r-cA.r)*t;Cc[o+1]=cA.g+(cB.g-cA.g)*t;Cc[o+2]=cA.b+(cB.b-cA.b)*t}}
+  m.geometry.attributes.position.needsUpdate=m.geometry.attributes.color.needsUpdate=true;m.geometry.computeVertexNormals();m.position.set(0,0,0);m.quaternion.identity();m.material.opacity=op;m.visible=op>.01}
+ function visIon(T,p,sA,now){const A=S.A,B=S.B,C=S.C,N=S.N,cam=sc.camera,tr=sm((p-.15)/.45),q=S.an.q,pc=C===A?pa:pb,pn=C===A?pb:pa;
   A.o.getWorldQuaternion(qw);
   for(const r of[A,B]){r.root.parent.getWorldQuaternion(qp);tq.copy(qw).invert();qr.copy(qp).invert().multiply(qw).multiply(S.Uq).multiply(tq).multiply(qp);r.root.quaternion.copy(qr);r.root.updateWorldMatrix(true,false)}
   S.ln.visible=false;[S.sg,...S.pi].forEach(m=>m.visible=false);
-  C.a.dim.forEach(m=>m.opacity=m.userData.__o*(1-tr));C.a.vs.forEach(o=>o.visible=tr<.5);N.a.dim.forEach(m=>m.opacity=m.userData.__o);
+  /* catión: pierde su capa de valencia (se contrae y se desvanece); anión: la gana y crece */
+  const ar=sm(tr*1.4-.25);C.a.dim.forEach(m=>m.opacity=m.userData.__o*(1-tr));C.a.vs.forEach(o=>o.visible=tr<.5);N.a.dim.forEach(m=>m.opacity=m.userData.__o);
+  C.a.vo.forEach(o=>o.scale.copy(o.userData.__s).multiplyScalar(1-.5*tr));N.a.vo.forEach(o=>o.scale.copy(o.userData.__s).multiplyScalar(1+.14*ar));
   C.a.ev.forEach((o,i)=>o.visible=i<q?tr<.02:tr<.5);
-  const re=C.a.ev[0]?sv.setFromMatrixScale(C.a.ev[0].matrixWorld).x/sA:.02,e=N.a.e||0;
+  const re=C.a.ev[0]?sv.setFromMatrixScale(C.a.ev[0].matrixWorld).x/sA:.02,e=N.a.e||0,Rc=C.a.R*(sv.setFromMatrixScale(C.root.matrixWorld).x/sA);
   S.px.forEach((m,k)=>{const E=C.a.ev[k];if(!E){m.visible=false;return}
    ts.copy(E.position);C.root.localToWorld(ts);A.o.worldToLocal(ts);
    const j=e+k,mm=j%3,sg=j<3?1:-1;if(N.a.L)tp.copy(N.a.L[mm]).multiplyScalar(sg*N.a.R);else tp.copy(n1).multiplyScalar(N.a.R);N.root.localToWorld(tp);A.o.worldToLocal(tp);
-   const u=sm(tr*1.4-k*.25),d=ts.distanceTo(tp);m.position.lerpVectors(ts,tp,u).addScaledVector(n1,Math.sin(Math.PI*u)*.35*d);m.scale.setScalar(re);m.visible=tr>.02})}
+   const u=sm(tr*1.4-k*.25),d=ts.distanceTo(tp),h=.35*d,lo=cl(u*1.6-.6,0,1);m.position.lerpVectors(ts,tp,u).addScaledVector(n1,Math.sin(Math.PI*u)*h);m.scale.setScalar(re*(1+.5*Math.sin(Math.PI*u)));m.visible=tr>.02;
+   tubo(S.tb[k],ts,tp,h,lo,u,re*1.1,C.a.col,N.a.col,u-lo>.03&&u<.995?.6:0,now)});
+  /* ondas de choque: al ionizarse el catión y al chocar los iones */
+  tq.copy(qw).invert();cam.getWorldQuaternion(tq2);tq.multiply(tq2);
+  const q1=cl((tr-.02)/.68,0,1),r1=S.rg[0],ti=S.tc0?(now-S.tc0)/1000:9,q2=cl(ti/1.1,0,1),r2=S.rg[1],dd=pc.distanceTo(pn);
+  r1.position.copy(pc);r1.quaternion.copy(tq);r1.scale.setScalar(Rc*(1+1.4*q1));r1.material.color.copy(C.a.col);r1.material.opacity=tr>.02&&tr<.7?.55*(1-q1):0;r1.visible=r1.material.opacity>.01;
+  r2.position.addVectors(pc,pn).multiplyScalar(.5);r2.quaternion.copy(tq);r2.scale.setScalar(Math.max(dd,.05)*(.4+1.6*q2));r2.material.color.copy(N.a.col);r2.material.opacity=S.tc0?.6*(1-q2):0;r2.visible=r2.material.opacity>.01;
+  /* atracción electrostática: líneas de campo del catión al anión con partículas que fluyen */
+  const fa=sm((p-.7)/.3),hf=.55*dd+.4*Rc,PP=S.pt.geometry.attributes.position.array;
+  S.fl.forEach((l,k)=>{const th=k*1.0472,dx=Math.cos(th),dy=Math.sin(th),P=l.geometry.attributes.position.array,ox=n1.x*dx+n2.x*dy,oy=n1.y*dx+n2.y*dy,oz=n1.z*dx+n2.z*dy;
+   for(let i=0;i<=24;i++){const t=i/24,b=Math.sin(Math.PI*t)*hf;P[i*3]=pc.x+(pn.x-pc.x)*t+ox*b;P[i*3+1]=pc.y+(pn.y-pc.y)*t+oy*b;P[i*3+2]=pc.z+(pn.z-pc.z)*t+oz*b}
+   l.geometry.attributes.position.needsUpdate=true;l.material.opacity=.3*fa;l.visible=fa>.02;
+   for(let j=0;j<3;j++){const t=(now/1800+k/6+j/3)%1,b=Math.sin(Math.PI*t)*hf,o=(k*3+j)*3;PP[o]=pc.x+(pn.x-pc.x)*t+ox*b;PP[o+1]=pc.y+(pn.y-pc.y)*t+oy*b;PP[o+2]=pc.z+(pn.z-pc.z)*t+oz*b}});
+  S.pt.geometry.attributes.position.needsUpdate=true;S.pt.material.opacity=.9*fa;S.pt.visible=fa>.02}
  function frame(now){const A=S.A,B=S.B,an=S.an,cam=sc.camera;if(!cam)return;
   if(!an.ok){if(!S.cart){S.cart=1;cap_("No se puede formar solo con estos dos átomos",an.msg,"#ff6b6b")}return}
   const T=RM?9:(now-S.t0)/1000,bo=an.b||1;
@@ -340,7 +369,9 @@ if(sc)sc.addEventListener("loaded",()=>setTimeout(()=>document.querySelectorAll(
   const AR=window.__ATR||{},ra=AR[A.z]||.5,rb=(AR[B.z]||.5)*f,dA=DT(A.z),dB_=DT(B.z),cA=CV[A.z]||(dA.r||80)*1.05,cB=CV[B.z]||(dB_.r||80)*1.05;
   const wA=VW[A.z]||cA*1.85,wB=VW[B.z]||cB*1.85,real=LB[A.z<B.z?A.z+"-"+B.z:B.z+"-"+A.z]||(cA+cB)*[1,1,.87,.78][bo],dB=S.t==="ion"?ionD(sA):(ra+rb)*real/(wA+wB);
   /* avance del enlace: lo marca la distancia real entre los marcadores (en anchos de marcador, como el criterio de unión) y no puede ir más rápido que el tiempo */
-  const MX=typeof MAXE==="number"?MAXE:3.5,p=Math.min(sm((MX*.9-dp)/(MX*.9-1.4)),sm(T/2.4)),dn=dp+(dB*(1+.035*p*Math.sin(T*5.5))-dp)*p,c=Math.max(0,dp-dn)*.5;
+  const MX=typeof MAXE==="number"?MAXE:3.5,p=Math.min(sm((MX*.9-dp)/(MX*.9-1.4)),sm(T/(S.t==="ion"?5.5:2.4))),dn=dp+(dB*(1+.035*p*Math.sin(T*5.5)+(S.imp||0))-dp)*(S.t==="ion"?Math.pow(p,2.4):p),c=Math.max(0,dp-dn)*.5;
+  /* iones: la atracción acelera la caída y al chocar rebotan amortiguados */
+  if(S.t==="ion"){if(p>.98&&!S.tc0)S.tc0=now;else if(p<.9)S.tc0=0;const tc=S.tc0?(now-S.tc0)/1000:9;S.imp=tc<3?.08*Math.exp(-3*tc)*Math.cos(12*tc):0}
   pa.addScaledVector(ux,c);pb.addScaledVector(ux,-c);ax.subVectors(pb,pa).normalize();
   n1.crossVectors(Y,ax);if(n1.lengthSq()<.04)n1.crossVectors(X,ax);n1.normalize();if(!S.tc&&!RM)n1.applyAxisAngle(ax,T*.45);
   /* rotación del usuario (arrastrar): giro rígido del enlace entero alrededor de su centro */
