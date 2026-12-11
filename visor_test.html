@@ -310,10 +310,17 @@ if(sc)sc.addEventListener("loaded",()=>setTimeout(()=>document.querySelectorAll(
   const ln=new TH.Line(new TH.BufferGeometry().setAttribute("position",new TH.BufferAttribute(new Float32Array(6),3)),new TH.LineBasicMaterial({color:0x9aa4b2,transparent:true,opacity:.35,depthTest:false}));ln.frustumCulled=false;ln.renderOrder=6;
   const s={key,t:un.t,C:an.C,N:an.N,px:[],t0:now,seen:now,A,B,an,G,ln,sg:nube(),pi:[nube(),nube(),nube(),nube()],Uq:new TH.Quaternion(),tc:0,ob:cl(Math.max(A.a.mt.o,B.a.mt.o)*1.5+.12,.4,.7)};
   [s.sg,...s.pi].forEach(m=>{m.material.roughness=A.a.mt.r;m.material.metalness=A.a.mt.m;try{CAPAS.burbuja(m.material)}catch(e){}});
-  if(ion&&an.ok){for(let k=0;k<an.q;k++){const E=an.C.a.ev[k],m=new TH.Mesh(ball,ORO),hl=new TH.Sprite(new TH.SpriteMaterial({map:HALO,transparent:true,depthWrite:false,blending:TH.AdditiveBlending,opacity:.9}));hl.renderOrder=8;m.visible=false;s.px.push(m);(s.hl=s.hl||[]).push(hl);G.add(m);G.add(hl);const tb=nube();tb.material.roughness=.5;try{CAPAS.burbuja(tb.material)}catch(e){}s.tb=s.tb||[];s.tb.push(tb);G.add(tb)}
-   s.rg=[anillo(),anillo()];s.rg.forEach(m=>G.add(m));s.fl=[];
-   for(let k=0;k<6;k++){const g=new TH.BufferGeometry();g.setAttribute("position",new TH.BufferAttribute(new Float32Array(75),3));const l=new TH.Line(g,new TH.LineBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false}));l.frustumCulled=false;l.visible=false;s.fl.push(l);G.add(l)}
-   const pg=new TH.BufferGeometry();pg.setAttribute("position",new TH.BufferAttribute(new Float32Array(54),3));s.pt=new TH.Points(pg,new TH.PointsMaterial({size:4,sizeAttenuation:false,color:0xffffff,transparent:true,opacity:0,depthWrite:false}));s.pt.frustumCulled=false;s.pt.visible=false;G.add(s.pt)}
+  if(ion&&an.ok){for(let k=0;k<an.q;k++){const E=an.C.a.ev[k],m=new TH.Mesh(ball,ORO),hl=new TH.Sprite(new TH.SpriteMaterial({map:HALO,transparent:true,depthWrite:false,blending:TH.AdditiveBlending,opacity:.9}));hl.renderOrder=8;m.visible=false;s.px.push(m);(s.hl=s.hl||[]).push(hl);G.add(m);G.add(hl);
+    const st=new TH.Sprite(new TH.SpriteMaterial({map:STAR,transparent:true,depthWrite:false,blending:TH.AdditiveBlending,opacity:.9}));st.renderOrder=9;(s.st=s.st||[]).push(st);G.add(st);
+    const tg=new TH.BufferGeometry();tg.setAttribute("position",new TH.BufferAttribute(new Float32Array(96),3));tg.setAttribute("color",new TH.BufferAttribute(new Float32Array(96),3));
+    const tpt=new TH.Points(tg,new TH.PointsMaterial({map:HALO,size:11,sizeAttenuation:false,vertexColors:true,transparent:true,depthWrite:false,blending:TH.AdditiveBlending}));tpt.frustumCulled=false;(s.trl=s.trl||[]).push(tpt);G.add(tpt);
+    const ra=anillo();(s.ra=s.ra||[]).push(ra);G.add(ra);const tb=nube();tb.material.roughness=.5;try{CAPAS.burbuja(tb.material)}catch(e){}s.tb=s.tb||[];s.tb.push(tb);G.add(tb)}
+   s.rg=[anillo(),anillo(),anillo(),anillo()];s.rg.forEach(m=>G.add(m));s.fl=[];
+   s.au=[0,1].map(()=>{const a=new TH.Sprite(new TH.SpriteMaterial({map:SOFT,transparent:true,depthWrite:false,blending:TH.AdditiveBlending,opacity:0}));a.renderOrder=4;G.add(a);return a});
+   const bg=new TH.BufferGeometry();bg.setAttribute("position",new TH.BufferAttribute(new Float32Array(90),3));s.bp=new TH.Points(bg,new TH.PointsMaterial({map:HALO,size:9,sizeAttenuation:false,transparent:true,opacity:0,depthWrite:false,blending:TH.AdditiveBlending}));s.bp.frustumCulled=false;s.bp.visible=false;G.add(s.bp);
+   s.bd=Array.from({length:30},()=>new TH.Vector3(Math.random()-.5,Math.random()-.5,Math.random()-.5).normalize().multiplyScalar(.6+Math.random()*.8));
+   for(let k=0;k<6;k++){const g=new TH.BufferGeometry();g.setAttribute("position",new TH.BufferAttribute(new Float32Array(75),3));g.setAttribute("color",new TH.BufferAttribute(new Float32Array(75),3));const l=new TH.Line(g,new TH.LineBasicMaterial({vertexColors:true,transparent:true,opacity:0,depthWrite:false}));l.frustumCulled=false;l.visible=false;s.fl.push(l);G.add(l)}
+   const pg=new TH.BufferGeometry();pg.setAttribute("position",new TH.BufferAttribute(new Float32Array(54),3));s.pt=new TH.Points(pg,new TH.PointsMaterial({map:SOFT,size:12,sizeAttenuation:false,color:0xfff0c0,transparent:true,opacity:0,depthWrite:false,blending:TH.AdditiveBlending}));s.pt.frustumCulled=false;s.pt.visible=false;G.add(s.pt)}
   [s.ln,s.sg,...s.pi].forEach(m=>G.add(m));document.body.style.touchAction="none";return s}
  function fin(){const s=S;S=null;if(!s)return;
   for(const r of[s.A,s.B]){r.wo.position.x=0;r.wo.position.z=0;if(r.root){r.root.position.set(0,0,0);r.root.quaternion.identity();r.a.hid.forEach(o=>o.visible=true);r.a.vs.forEach(o=>o.visible=true);r.a.vo.forEach(o=>o.scale.copy(o.userData.__s));r.a.ev.forEach(o=>o.visible=true);r.a.dim.forEach(m=>m.opacity=m.userData.__o);try{CAPAS.aplicarModelo(r.root)}catch(e){}}}
@@ -325,16 +332,20 @@ if(sc)sc.addEventListener("loaded",()=>setTimeout(()=>document.querySelectorAll(
  const ORO=new TH.MeshStandardMaterial({color:0xffc933,emissive:0xffa800,emissiveIntensity:.9,roughness:.35}),
   HALO=(()=>{const k=document.createElement("canvas");k.width=k.height=64;const g=k.getContext("2d"),r=g.createRadialGradient(32,32,0,32,32,32);
    r.addColorStop(0,"rgba(255,238,170,1)");r.addColorStop(.35,"rgba(255,200,60,.55)");r.addColorStop(1,"rgba(255,170,0,0)");g.fillStyle=r;g.fillRect(0,0,64,64);return new TH.CanvasTexture(k)})();
+ const SOFT=(()=>{const k=document.createElement("canvas");k.width=k.height=64;const g=k.getContext("2d"),r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,"rgba(255,255,255,1)");r.addColorStop(.4,"rgba(255,255,255,.35)");r.addColorStop(1,"rgba(255,255,255,0)");g.fillStyle=r;g.fillRect(0,0,64,64);return new TH.CanvasTexture(k)})(),
+  STAR=(()=>{const k=document.createElement("canvas");k.width=k.height=64;const g=k.getContext("2d");
+   for(const[x0,y0,x1,y1,rx,ry,rw,rh]of[[0,32,64,32,0,30,64,4],[32,0,32,64,30,0,4,64]]){const r=g.createLinearGradient(x0,y0,x1,y1);r.addColorStop(0,"rgba(255,220,120,0)");r.addColorStop(.5,"rgba(255,246,205,1)");r.addColorStop(1,"rgba(255,220,120,0)");g.fillStyle=r;g.fillRect(rx,ry,rw,rh)}
+   return new TH.CanvasTexture(k)})(),cq=new TH.Quaternion();
  const tu=V(),nz=V(),u2=V(),tq2=new TH.Quaternion(),RG=new TH.RingGeometry(.9,1,48);
  const anillo=()=>{const m=new TH.Mesh(RG,new TH.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,side:TH.DoubleSide,depthWrite:false}));m.visible=false;m.renderOrder=7;return m};
  /* canal por donde viaja el electrón: tubo liso que sigue el arco, con ondas que corren por él */
  function tubo(m,a,b,h,lo,hi,rad,cA,cB,op,now){const P=m.geometry.attributes.position.array,Cc=m.geometry.attributes.color.array;
   nz.subVectors(b,a).cross(n1);if(nz.lengthSq()<1e-12)nz.copy(n2);nz.normalize();
-  for(let i=0;i<=N_;i++){const f=i/N_,t=lo+(hi-lo)*f,r=rad*Math.pow(Math.sin(Math.PI*f),.7)*(1+.25*Math.sin(t*24-now/180)),ca=Math.PI*h*Math.cos(Math.PI*t),sa=h*Math.sin(Math.PI*t);
+  for(let i=0;i<=N_;i++){const f=i/N_,gw=f*f*.85,t=lo+(hi-lo)*f,r=rad*Math.pow(Math.sin(Math.PI*f),.7)*(1+.25*Math.sin(t*24-now/180)),ca=Math.PI*h*Math.cos(Math.PI*t),sa=h*Math.sin(Math.PI*t);
    tu.set(b.x-a.x+n1.x*ca,b.y-a.y+n1.y*ca,b.z-a.z+n1.z*ca).normalize();u2.crossVectors(tu,nz).normalize();
    const qx=a.x+(b.x-a.x)*t+n1.x*sa,qy=a.y+(b.y-a.y)*t+n1.y*sa,qz=a.z+(b.z-a.z)*t+n1.z*sa;
    for(let j=0;j<M_;j++){const g=6.283185307*j/M_,cs=Math.cos(g),sn=Math.sin(g),o=(i*M_+j)*3;
-    P[o]=qx+(nz.x*cs+u2.x*sn)*r;P[o+1]=qy+(nz.y*cs+u2.y*sn)*r;P[o+2]=qz+(nz.z*cs+u2.z*sn)*r;Cc[o]=cA.r+(cB.r-cA.r)*t;Cc[o+1]=cA.g+(cB.g-cA.g)*t;Cc[o+2]=cA.b+(cB.b-cA.b)*t}}
+    P[o]=qx+(nz.x*cs+u2.x*sn)*r;P[o+1]=qy+(nz.y*cs+u2.y*sn)*r;P[o+2]=qz+(nz.z*cs+u2.z*sn)*r;Cc[o]=(cA.r+(cB.r-cA.r)*t)*(1-gw)+gw;Cc[o+1]=(cA.g+(cB.g-cA.g)*t)*(1-gw)+.78*gw;Cc[o+2]=(cA.b+(cB.b-cA.b)*t)*(1-gw)+.2*gw}}
   m.geometry.attributes.position.needsUpdate=m.geometry.attributes.color.needsUpdate=true;m.geometry.computeVertexNormals();m.position.set(0,0,0);m.quaternion.identity();m.material.opacity=op;m.visible=op>.01}
  function visIon(T,p,sA,now){const A=S.A,B=S.B,C=S.C,N=S.N,cam=sc.camera,tr=sm((p-.15)/.45),q=S.an.q,pc=C===A?pa:pb,pn=C===A?pb:pa;
   A.o.getWorldQuaternion(qw);
@@ -344,22 +355,39 @@ if(sc)sc.addEventListener("loaded",()=>setTimeout(()=>document.querySelectorAll(
   const ar=sm(tr*1.4-.25);C.a.dim.forEach(m=>m.opacity=m.userData.__o*(1-tr));C.a.vs.forEach(o=>o.visible=tr<.5);N.a.dim.forEach(m=>m.opacity=m.userData.__o);
   C.a.vo.forEach(o=>o.scale.copy(o.userData.__s).multiplyScalar(1-.5*tr));N.a.vo.forEach(o=>o.scale.copy(o.userData.__s).multiplyScalar(1+.14*ar));
   C.a.ev.forEach((o,i)=>o.visible=i<q?false:tr<.5);
-  const re=C.a.ev[0]?sv.setFromMatrixScale(C.a.ev[0].matrixWorld).x/sA:.02,e=N.a.e||0,Rc=C.a.R*(sv.setFromMatrixScale(C.root.matrixWorld).x/sA);
+  const re=C.a.ev[0]?sv.setFromMatrixScale(C.a.ev[0].matrixWorld).x/sA:.02,e=N.a.e||0,Rc=C.a.R*(sv.setFromMatrixScale(C.root.matrixWorld).x/sA),Rn=N.a.R*(sv.setFromMatrixScale(N.root.matrixWorld).x/sA);
+  cq.copy(qw).invert();cam.getWorldQuaternion(tq2);cq.multiply(tq2);S.ta=S.ta||[];
   S.px.forEach((m,k)=>{const E=C.a.ev[k];if(!E){m.visible=false;return}
    ts.copy(E.position);C.root.localToWorld(ts);A.o.worldToLocal(ts);
    const j=e+k,mm=j%3,sg=j<3?1:-1;if(N.a.L)tp.copy(N.a.L[mm]).multiplyScalar(sg*N.a.R);else tp.copy(n1).multiplyScalar(N.a.R);N.root.localToWorld(tp);A.o.worldToLocal(tp);
    const u=sm(tr*1.4-k*.25),d=ts.distanceTo(tp),h=.35*d,lo=cl(u*1.6-.6,0,1);m.position.lerpVectors(ts,tp,u).addScaledVector(n1,Math.sin(Math.PI*u)*h);m.scale.setScalar(re*(1+.5*Math.sin(Math.PI*u)));m.visible=true;const hl=S.hl[k];hl.position.copy(m.position);hl.scale.setScalar(re*(6+1.8*Math.sin(now/170+k)));hl.visible=true;
+   if(u>.995&&!S.ta[k])S.ta[k]=now;const fl_=S.ta[k]?Math.exp(-3*(now-S.ta[k])/1000):0,trl=S.trl[k],TP=trl.geometry.attributes.position.array,TC=trl.geometry.attributes.color.array,tA=cl((1-u)*6,0,1);
+   /* estela de cometa dorada que se apaga al llegar, y chispas que giran alrededor del electrón */
+   for(let i=0;i<26;i++){const uu=u-i*.02,f=uu<0?0:Math.pow(1-i/26,1.5)*tA,w=cl(uu,0,1),sn=Math.sin(Math.PI*w)*h;TP[i*3]=ts.x+(tp.x-ts.x)*w+n1.x*sn;TP[i*3+1]=ts.y+(tp.y-ts.y)*w+n1.y*sn;TP[i*3+2]=ts.z+(tp.z-ts.z)*w+n1.z*sn;TC[i*3]=f;TC[i*3+1]=.78*f;TC[i*3+2]=.25*f}
+   for(let i=0;i<6;i++){const o=(26+i)*3,a=now/260+i*1.047,rr=re*(2.2+.8*Math.sin(now/190+i)),x_=Math.cos(a)*rr,y_=Math.sin(a)*rr;TP[o]=m.position.x+n1.x*x_+n2.x*y_;TP[o+1]=m.position.y+n1.y*x_+n2.y*y_;TP[o+2]=m.position.z+n1.z*x_+n2.z*y_;TC[o]=.9;TC[o+1]=.72;TC[o+2]=.25}
+   trl.geometry.attributes.position.needsUpdate=trl.geometry.attributes.color.needsUpdate=true;trl.visible=true;
+   /* destello en cruz que gira y pulsa; al llegar estalla y deja una onda dorada */
+   const st=S.st[k];st.position.copy(m.position);st.scale.setScalar(re*(10+3*Math.sin(now/140+k)+16*fl_));st.material.rotation=now/900;st.visible=true;
+   const ra=S.ra[k];if(S.ta[k]){const q3=cl((now-S.ta[k])/900,0,1);ra.position.copy(tp);ra.quaternion.copy(cq);ra.scale.setScalar(re*(2+14*q3));ra.material.color.setRGB(1,.8,.3);ra.material.opacity=.7*(1-q3);ra.visible=q3<1}
    tubo(S.tb[k],ts,tp,h,lo,u,re*1.1,C.a.col,N.a.col,u-lo>.03&&u<.995?.6:0,now)});
   /* ondas de choque: al ionizarse el catión y al chocar los iones */
-  tq.copy(qw).invert();cam.getWorldQuaternion(tq2);tq.multiply(tq2);
   const q1=cl((tr-.02)/.68,0,1),r1=S.rg[0],ti=S.tc0?(now-S.tc0)/1000:9,q2=cl(ti/1.1,0,1),r2=S.rg[1],dd=pc.distanceTo(pn);
-  r1.position.copy(pc);r1.quaternion.copy(tq);r1.scale.setScalar(Rc*(1+1.4*q1));r1.material.color.copy(C.a.col);r1.material.opacity=tr>.02&&tr<.7?.55*(1-q1):0;r1.visible=r1.material.opacity>.01;
-  r2.position.addVectors(pc,pn).multiplyScalar(.5);r2.quaternion.copy(tq);r2.scale.setScalar(Math.max(dd,.05)*(.4+1.6*q2));r2.material.color.copy(N.a.col);r2.material.opacity=S.tc0?.6*(1-q2):0;r2.visible=r2.material.opacity>.01;
+  r1.position.copy(pc);r1.quaternion.copy(cq);r1.scale.setScalar(Rc*(1+1.4*q1));r1.material.color.copy(C.a.col);r1.material.opacity=tr>.02&&tr<.7?.55*(1-q1):0;r1.visible=r1.material.opacity>.01;
+  r2.position.addVectors(pc,pn).multiplyScalar(.5);r2.quaternion.copy(cq);r2.scale.setScalar(Math.max(dd,.05)*(.4+1.6*q2));r2.material.color.copy(N.a.col);r2.material.opacity=S.tc0?.6*(1-q2):0;r2.visible=r2.material.opacity>.01;
+  /* ecos de las ondas, auras de los iones y chispas del choque */
+  const e1=cl((tr-.1)/.68,0,1),r1b=S.rg[2],e2=cl((ti-.2)/1.1,0,1),r2b=S.rg[3];
+  r1b.position.copy(pc);r1b.quaternion.copy(cq);r1b.scale.setScalar(Rc*(1+1.9*e1));r1b.material.color.copy(C.a.col);r1b.material.opacity=tr>.1&&tr<.78?.35*(1-e1):0;r1b.visible=r1b.material.opacity>.01;
+  r2b.position.copy(r2.position);r2b.quaternion.copy(cq);r2b.scale.setScalar(Math.max(dd,.05)*(.4+2.2*e2));r2b.material.color.copy(N.a.col);r2b.material.opacity=S.tc0&&ti>.2?.4*(1-e2):0;r2b.visible=r2b.material.opacity>.01;
+  const au=S.au;au[0].position.copy(pc);au[0].material.color.copy(C.a.col);au[0].scale.setScalar(Rc*2.8*(1-.35*tr));au[0].material.opacity=.55*(1-.6*tr)*(.85+.15*Math.sin(now/300));
+  au[1].position.copy(pn);au[1].material.color.copy(N.a.col);au[1].scale.setScalar(Rn*2.8*(1+.14*ar));au[1].material.opacity=(.18+.45*ar)*(.85+.15*Math.sin(now/260+1));
+  const bp=S.bp,BP=bp.geometry.attributes.position.array;
+  if(S.tc0){const qb=cl(ti/1.3,0,1),sp=dd*(.2+1.4*qb*(1-.35*qb));for(let i=0;i<30;i++){const d=S.bd[i];BP[i*3]=r2.position.x+d.x*sp;BP[i*3+1]=r2.position.y+d.y*sp;BP[i*3+2]=r2.position.z+d.z*sp}bp.geometry.attributes.position.needsUpdate=true;bp.material.opacity=.9*(1-qb);bp.visible=qb<1}else bp.visible=false;
   /* atracción electrostática: líneas de campo del catión al anión con partículas que fluyen */
   const fa=sm((p-.7)/.3),hf=.55*dd+.4*Rc,PP=S.pt.geometry.attributes.position.array;
   S.fl.forEach((l,k)=>{const th=k*1.0472,dx=Math.cos(th),dy=Math.sin(th),P=l.geometry.attributes.position.array,ox=n1.x*dx+n2.x*dy,oy=n1.y*dx+n2.y*dy,oz=n1.z*dx+n2.z*dy;
    for(let i=0;i<=24;i++){const t=i/24,b=Math.sin(Math.PI*t)*hf;P[i*3]=pc.x+(pn.x-pc.x)*t+ox*b;P[i*3+1]=pc.y+(pn.y-pc.y)*t+oy*b;P[i*3+2]=pc.z+(pn.z-pc.z)*t+oz*b}
-   l.geometry.attributes.position.needsUpdate=true;l.material.opacity=.3*fa;l.visible=fa>.02;
+   const CL=l.geometry.attributes.color.array;for(let i=0;i<=24;i++){const t=i/24;CL[i*3]=C.a.col.r+(N.a.col.r-C.a.col.r)*t;CL[i*3+1]=C.a.col.g+(N.a.col.g-C.a.col.g)*t;CL[i*3+2]=C.a.col.b+(N.a.col.b-C.a.col.b)*t}
+   l.geometry.attributes.position.needsUpdate=l.geometry.attributes.color.needsUpdate=true;l.material.opacity=.55*fa;l.visible=fa>.02;
    for(let j=0;j<3;j++){const t=(now/1800+k/6+j/3)%1,b=Math.sin(Math.PI*t)*hf,o=(k*3+j)*3;PP[o]=pc.x+(pn.x-pc.x)*t+ox*b;PP[o+1]=pc.y+(pn.y-pc.y)*t+oy*b;PP[o+2]=pc.z+(pn.z-pc.z)*t+oz*b}});
   S.pt.geometry.attributes.position.needsUpdate=true;S.pt.material.opacity=.9*fa;S.pt.visible=fa>.02}
  function frame(now){const A=S.A,B=S.B,an=S.an,cam=sc.camera;if(!cam)return;
